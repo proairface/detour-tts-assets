@@ -143,8 +143,23 @@ $("gpsOn").onclick = () => {
     if (count <= 3 || count % 30 === 0) log("GPS: meting " + count + ", ±" + Math.round(p.coords.accuracy) + " m");
   }, (e) => log("GPS fout: " + e.code + " " + e.message), { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
   log("GPS: gestart");
+  // A gap is otherwise only logged once the next fix arrives, so GPS that stops for good would
+  // leave no trace at all. This watchdog writes a line every 10 s while fixes are missing.
+  watchdog = setInterval(() => {
+    const since = lastFix ? (Date.now() - lastFix) / 1000 : (Date.now() - startedAt) / 1000;
+    if (since >= 10) log("GPS: al " + since.toFixed(0) + " s geen meting" + (lastFix ? "" : " (nog nooit een meting)"));
+  }, 10000);
+  startedAt = Date.now();
 };
-$("gpsOff").onclick = () => { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; log("GPS: gestopt na " + count + " metingen, grootste gat " + maxGap.toFixed(1) + " s"); } };
+let watchdog = null, startedAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (watchId !== null && document.visibilityState === "visible" && lastFix) log("GPS: terug op scherm, laatste meting " + ((Date.now() - lastFix) / 1000).toFixed(1) + " s geleden, totaal " + count + " metingen");
+});
+if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then((st) => {
+  log("Locatietoestemming: " + st.state);
+  st.onchange = () => log("Locatietoestemming gewijzigd naar: " + st.state);
+}).catch(() => {});
+$("gpsOff").onclick = () => { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; clearInterval(watchdog); log("GPS: gestopt na " + count + " metingen, grootste gat " + maxGap.toFixed(1) + " s"); } };
 
 // 3. Web Speech API. Voices load asynchronously on Chrome; listen for voiceschanged.
 let voices = [];
