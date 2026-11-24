@@ -58,6 +58,7 @@
   <div class="stat" id="fileState">Nog geen bestanden gekozen.</div>
   <button id="load" disabled>Stem laden</button>
   <div class="stat" id="loadState"></div>
+  <div class="stat warn" id="busy"></div>
 </section>
 
 <section>
@@ -66,6 +67,7 @@
   <button id="say" disabled>Spreek deze zin</button>
   <button class="ghost" id="all" disabled>Meet alle zinnen</button>
   <button class="ghost" id="later" disabled>Spreek over 20 seconden</button>
+  <div class="stat warn" id="busy2"></div>
   <ul class="stat" id="results"></ul>
   <p>"Snelheid" is de rekentijd gedeeld door de lengte van het geluid. Onder 1,0 is sneller dan praten; dan kan een melding meteen klinken. Boven 1,0 moet de chauffeur wachten.</p>
   <p>"Over 20 seconden": druk erop en zet meteen het scherm op slot. Hoor je de stem? (De systeemstem lukte dat niet.)</p>
@@ -101,18 +103,24 @@ const ORT_BASE = new URLSearchParams(location.search).get("ort") || "https://cdn
 
 const $ = (id) => document.getElementById(id);
 const t0 = Date.now(), lines = [];
+// The log is also kept in localStorage, so a run that ends in a frozen or killed tab can still
+// be read and shared after reopening the page (it shows up as "vorige keer").
+let previous = "";
+try { previous = localStorage.getItem("detour-stemtest-log") || ""; } catch (e) {}
 function log(msg) {
   const d = new Date();
   lines.push(d.toTimeString().slice(0, 8) + " +" + ((Date.now() - t0) / 1000).toFixed(1) + "s [" + document.visibilityState + "] " + msg);
   $("log").textContent = lines.slice(-300).join("\n");
+  try { localStorage.setItem("detour-stemtest-log", lines.slice(-300).join("\n")); } catch (e) {}
 }
+if (previous) lines.push("--- vorige keer ---", ...previous.split("\n"), "--- nu ---");
 function li(text, cls) { const e = document.createElement("li"); e.textContent = text; if (cls) e.className = cls; $("results").appendChild(e); }
 log("Start. " + navigator.userAgent);
 log("Processorkernen: " + (navigator.hardwareConcurrency || "?") + ", crossOriginIsolated: " + self.crossOriginIsolated);
 document.addEventListener("visibilitychange", () => log("Zichtbaarheid: " + document.visibilityState));
 document.addEventListener("freeze", () => log("freeze (pagina stilgezet door browser)"));
 
-let modelFile = null, configFile = null, session = null, config = null, idMap = null, lang = "nl", audioCtx = null;
+let modelFile = null, configFile = null, config = null, lang = "nl", audioCtx = null;
 
 $("files").onchange = () => {
   for (const f of $("files").files) {
@@ -124,73 +132,113 @@ $("files").onchange = () => {
   $("load").disabled = !(modelFile && configFile);
 };
 
-function loadScript(src) {
-  return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error("kon " + src + " niet laden")); document.head.appendChild(s); });
+// The model runs in a Web Worker, never on the page's own thread. A first version ran it on
+// the page thread and froze the owner's tab for good on a phone: while the model computes, a
+// page thread can't draw, take taps or even reload. The worker is built from a Blob (always
+// same-origin) and pulls onnxruntime-web in with importScripts, which may be cross-origin.
+const WORKER_SRC = `
+let session = null, cfg = null, idMap = null;
+self.onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.type === "load") {
+      importScripts(m.ortBase + "ort.wasm.min.js");
+      ort.env.wasm.wasmPaths = m.ortBase;
+      ort.env.wasm.numThreads = m.threads;
+      cfg = m.config;
+      idMap = new Map(Object.entries(cfg.phoneme_id_map).map(([k, v]) => [k, v[0]]));
+      const c = performance.now();
+      session = await ort.InferenceSession.create(new Uint8Array(m.model), { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+      postMessage({ type: "loaded", ms: performance.now() - c, inputs: session.inputNames });
+    } else if (m.type === "synth") {
+      // Same id layout as PiperVoiceSynthesizer.toPhonemeIds: ^, each character then _, then $.
+      const ids = [idMap.get("^")];
+      for (const ch of m.ipa) {
+        const id = idMap.get(ch);
+        if (id === undefined) throw new Error("teken '" + ch + "' staat niet in deze stem");
+        ids.push(id, idMap.get("_"));
+      }
+      ids.push(idMap.get("$"));
+      const inf = cfg.inference;
+      const feeds = {
+        input: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
+        input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
+        scales: new ort.Tensor("float32", Float32Array.from([inf.noise_scale, inf.length_scale * m.tempo, inf.noise_w]), [3]),
+      };
+      if (cfg.num_speakers > 1) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+      const a = performance.now();
+      const out = await session.run(feeds);
+      const ms = performance.now() - a;
+      const audio = Float32Array.from(out[session.outputNames[0]].data);
+      postMessage({ type: "audio", id: m.id, ms, audio }, [audio.buffer]);
+    }
+  } catch (err) {
+    postMessage({ type: "error", id: m.id, message: String(err && err.message || err) });
+  }
+};`;
+let worker = null, nextId = 0;
+const pending = new Map();
+function startWorker() {
+  worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })));
+  worker.onerror = (e) => { log("Rekenthread gecrasht: " + (e.message || "onbekend") + " (mogelijk geheugen vol)"); for (const p of pending.values()) p.bad(new Error("rekenthread gecrasht")); pending.clear(); };
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "loaded" || (m.type === "error" && m.id === undefined)) { const p = pending.get("load"); pending.delete("load"); m.type === "loaded" ? p.ok(m) : p.bad(new Error(m.message)); return; }
+    const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+    m.type === "audio" ? p.ok(m) : p.bad(new Error(m.message));
+  };
 }
+function ask(key, msg, transfer) { return new Promise((ok, bad) => { pending.set(key, { ok, bad }); worker.postMessage(msg, transfer || []); }); }
+
+// A visible running clock while the worker computes: on a slow phone this shows "still
+// working, 14 s so far" instead of a page that looks dead.
+let busyTimer = null;
+function busy(label) {
+  const start = performance.now();
+  const show = (t) => { $("busy").textContent = t; $("busy2").textContent = t; };
+  show(label + "...");
+  busyTimer = setInterval(() => show(label + "... " + ((performance.now() - start) / 1000).toFixed(0) + " s (de pagina blijft bruikbaar)"), 500);
+}
+function idle() { clearInterval(busyTimer); $("busy").textContent = ""; $("busy2").textContent = ""; }
 
 $("load").onclick = async () => {
   $("load").disabled = true;
-  $("loadState").textContent = "Bezig met laden...";
   try {
-    if (!window.ort) {
-      const a = performance.now();
-      await loadScript(ORT_BASE + "ort.wasm.min.js");
-      ort.env.wasm.wasmPaths = ORT_BASE;
-      // Multithreading needs cross-origin isolation (COOP/COEP headers), which a test host like
-      // githack does not send. Single-threaded is the worst case; the real app's host can send
-      // those headers and get more threads.
-      ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-      log("onnxruntime-web geladen in " + Math.round(performance.now() - a) + " ms, threads: " + ort.env.wasm.numThreads);
-    }
     config = JSON.parse(await configFile.text());
-    idMap = new Map(Object.entries(config.phoneme_id_map).map(([k, v]) => [k, v[0]]));
-    lang = String((config.language && config.language.code) || config.espeak?.voice || "nl").toLowerCase().startsWith("en") ? "en" : "nl";
+    lang = String((config.language && config.language.code) || (config.espeak && config.espeak.voice) || "nl").toLowerCase().startsWith("en") ? "en" : "nl";
     const b = performance.now();
-    const bytes = new Uint8Array(await modelFile.arrayBuffer());
+    const model = await modelFile.arrayBuffer();
     const readMs = performance.now() - b;
-    const c = performance.now();
-    session = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
-    const createMs = performance.now() - c;
-    log("Stem geladen: " + modelFile.name + ", bestand lezen " + Math.round(readMs) + " ms, model klaarzetten " + Math.round(createMs) + " ms, sprekers " + config.num_speakers + ", taal " + lang);
-    log("Model-invoer: " + session.inputNames.join(", "));
-    $("loadState").textContent = "Geladen in " + ((readMs + createMs) / 1000).toFixed(1) + " s (" + lang.toUpperCase() + ").";
+    if (!worker) startWorker();
+    // Single-threaded unless the host sends COOP/COEP headers (githack doesn't); the real
+    // app's host can, which would let onnxruntime use more cores.
+    const threads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    busy("Stem laden");
+    log("Stem laden: " + modelFile.name + " gelezen in " + Math.round(readMs) + " ms, naar rekenthread, threads " + threads);
+    const r = await ask("load", { type: "load", ortBase: ORT_BASE, threads, config, model }, [model]);
+    idle();
+    log("Stem geladen: model klaarzetten " + Math.round(r.ms) + " ms, sprekers " + config.num_speakers + ", taal " + lang + ", invoer " + r.inputs.join(", "));
+    $("loadState").textContent = "Geladen in " + ((readMs + r.ms) / 1000).toFixed(1) + " s (" + lang.toUpperCase() + ").";
     $("loadState").className = "stat ok";
     const sel = $("sentence"); sel.innerHTML = "";
     SENTENCES[lang].forEach(([text], i) => { const o = document.createElement("option"); o.value = i; o.textContent = text; sel.appendChild(o); });
     ["say", "all", "later"].forEach((id) => ($(id).disabled = false));
   } catch (e) {
+    idle();
     $("loadState").textContent = "Mislukt: " + e.message; $("loadState").className = "stat bad";
     log("Laden mislukt: " + e.message);
     $("load").disabled = false;
   }
 };
 
-// Same id layout as PiperVoiceSynthesizer.toPhonemeIds: ^, then each character followed by _, then $.
-function toIds(ipa) {
-  const ids = [idMap.get("^")];
-  for (const ch of ipa) {
-    const id = idMap.get(ch);
-    if (id === undefined) throw new Error("teken '" + ch + "' staat niet in deze stem");
-    ids.push(id, idMap.get("_"));
-  }
-  ids.push(idMap.get("$"));
-  return ids;
-}
-
 async function synthesize(ipa) {
-  const ids = toIds(ipa);
-  const inf = config.inference;
-  const feeds = {
-    input: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
-    input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
-    scales: new ort.Tensor("float32", Float32Array.from([inf.noise_scale, inf.length_scale * TEMPO, inf.noise_w]), [3]),
-  };
-  if (config.num_speakers > 1) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
-  const a = performance.now();
-  const out = await session.run(feeds);
-  const ms = performance.now() - a;
-  const audio = out[session.outputNames[0]].data;
-  return { audio, ms, seconds: audio.length / config.audio.sample_rate };
+  const id = ++nextId;
+  log("Rekenen begint (zin van " + ipa.length + " tekens)");
+  busy("Rekenen");
+  try {
+    const r = await ask(id, { type: "synth", id, ipa, tempo: TEMPO });
+    return { audio: r.audio, ms: r.ms, seconds: r.audio.length / config.audio.sample_rate };
+  } finally { idle(); }
 }
 
 function play(audio) {
