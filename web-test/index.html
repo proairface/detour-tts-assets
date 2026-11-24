@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detour browsertest</title>
+<!--
+  Fase 0 van docs/WEB-DEMO-PLAN.md: een wegwerppagina die op een echte telefoon meet wat de
+  browser toelaat, voordat er een webversie gebouwd wordt. Geen afhankelijkheden, geen build.
+  Moet via HTTPS geopend worden: Wake Lock en Geolocation werken alleen in een "secure context".
+-->
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1b1f24; --muted:#5b6470; --ok:#1a7f37; --bad:#c62828; --warn:#9a6700; --accent:#1f5fbf; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111418; --card:#1b2027; --fg:#e8eaed; --muted:#9aa3ad; --ok:#4cc26b; --bad:#ff6b6b; --warn:#e3b341; --accent:#6ea8ff; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; font:16px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:1.35rem; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  p { margin:4px 0 8px; color:var(--muted); }
+  section { background:var(--card); border-radius:14px; padding:14px; margin:12px 0; }
+  button { font:inherit; min-height:48px; padding:0 16px; margin:4px 6px 4px 0; border-radius:12px; border:0; background:var(--accent); color:#fff; }
+  button.ghost { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+  .row { display:flex; flex-wrap:wrap; align-items:center; }
+  .stat { font-variant-numeric: tabular-nums; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+  ul { margin:4px 0; padding-left:20px; }
+  pre { white-space:pre-wrap; word-break:break-word; font-size:12px; max-height:45vh; overflow:auto; background:var(--bg); padding:8px; border-radius:8px; }
+  select { font:inherit; min-height:44px; max-width:100%; }
+</style>
+</head>
+<body>
+<h1>Detour browsertest</h1>
+<p>Deze pagina meet wat je browser toelaat. Werk de blokken van boven naar beneden af en stuur daarna het logboek (onderaan) terug.</p>
+
+<section>
+  <h2>1. Scherm aan houden</h2>
+  <p>Vraagt de browser om de telefoon niet in slaapstand te laten gaan zolang deze pagina open is.</p>
+  <div class="row"><button id="wlOn">Scherm aan houden</button><button class="ghost" id="wlOff">Loslaten</button></div>
+  <div>Status: <span id="wlState" class="stat">niet gevraagd</span></div>
+  <p>Test: zet het aan en leg de telefoon 2 minuten neer zonder hem aan te raken. Gaat het scherm uit?</p>
+</section>
+
+<section>
+  <h2>2. GPS</h2>
+  <p>Houdt elke GPS-meting bij, en noteert gaten van meer dan 5 seconden. Zo zien we wat er gebeurt als je het scherm op slot zet of naar een andere app gaat.</p>
+  <div class="row"><button id="gpsOn">GPS starten</button><button class="ghost" id="gpsOff">Stoppen</button></div>
+  <ul class="stat">
+    <li>Metingen: <span id="gpsCount">0</span></li>
+    <li>Laatste: <span id="gpsLast">-</span></li>
+    <li>Grootste gat: <span id="gpsGap">-</span></li>
+  </ul>
+  <p>Test A: GPS aan, scherm 1 minuut op slot, weer open. Test B: GPS aan, 1 minuut naar een andere app, terug. Test C: hetzelfde als B, maar met blok 4 aan.</p>
+</section>
+
+<section>
+  <h2>3. Stem</h2>
+  <p>De stemmen die je telefoon aan de browser geeft.</p>
+  <div><select id="voiceSel"></select></div>
+  <div class="row"><button id="sayNow">Zeg nu iets</button><button class="ghost" id="sayLater">Zeg iets over 20 seconden</button></div>
+  <div id="voiceInfo" class="stat"></div>
+  <p>Test: druk op "over 20 seconden", zet dan meteen het scherm op slot of ga naar een andere app. Hoor je het toch?</p>
+</section>
+
+<section>
+  <h2>4. Proef: wakker houden met stil geluid</h2>
+  <p>Een bekende truc: een pagina die geluid afspeelt wordt door Android minder snel stilgezet. Speelt een onhoorbaar geluid in een lus. Of dit GPS op de achtergrond laat doorlopen weten we pas na test C.</p>
+  <div class="row"><button id="silOn">Stil geluid aan</button><button class="ghost" id="silOff">Uit</button></div>
+  <div>Status: <span id="silState" class="stat">uit</span></div>
+</section>
+
+<section>
+  <h2>5. Diensten bereikbaar vanuit de browser</h2>
+  <p>Adres zoeken, routes en de kaart. Een browser mag een dienst alleen gebruiken als die dienst dat toestaat (CORS).</p>
+  <button id="corsRun">Test de diensten</button>
+  <ul id="corsList" class="stat"></ul>
+</section>
+
+<section>
+  <h2>6. Opslag en overige mogelijkheden</h2>
+  <button id="capRun">Controleer</button>
+  <ul id="capList" class="stat"></ul>
+</section>
+
+<section>
+  <h2>Logboek</h2>
+  <div class="row"><button id="logShare">Delen</button><button class="ghost" id="logCopy">Kopiëren</button><button class="ghost" id="logClear">Wissen</button></div>
+  <pre id="log"></pre>
+</section>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const t0 = Date.now();
+const lines = [];
+function stamp() { const d = new Date(); return d.toTimeString().slice(0, 8) + " +" + ((Date.now() - t0) / 1000).toFixed(1) + "s"; }
+function log(msg) {
+  const line = stamp() + " [" + document.visibilityState + "] " + msg;
+  lines.push(line);
+  $("log").textContent = lines.slice(-400).join("\n");
+}
+function set(el, text, cls) { el.textContent = text; el.className = "stat " + (cls || ""); }
+function li(list, text, cls) { const e = document.createElement("li"); e.textContent = text; if (cls) e.className = cls; list.appendChild(e); }
+
+log("Start. " + navigator.userAgent);
+log("Secure context: " + window.isSecureContext + ", standalone (op beginscherm): " + matchMedia("(display-mode: standalone)").matches);
+document.addEventListener("visibilitychange", () => log("Zichtbaarheid: " + document.visibilityState));
+window.addEventListener("pagehide", () => log("pagehide"));
+window.addEventListener("pageshow", (e) => log("pageshow, uit cache: " + e.persisted));
+document.addEventListener("freeze", () => log("freeze (pagina stilgezet door browser)"));
+document.addEventListener("resume", () => log("resume (pagina weer actief)"));
+
+// 1. Screen Wake Lock. The browser releases it whenever the page is hidden; it has to be
+// requested again on return, which is exactly what the real app will need to do too.
+let wakeLock = null, wantWakeLock = false;
+async function requestWakeLock() {
+  if (!("wakeLock" in navigator)) { set($("wlState"), "niet ondersteund door deze browser", "bad"); log("Wake Lock: niet ondersteund"); return; }
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    set($("wlState"), "actief", "ok"); log("Wake Lock: verkregen");
+    wakeLock.addEventListener("release", () => { log("Wake Lock: losgelaten door browser of gebruiker"); if (wantWakeLock) set($("wlState"), "losgelaten, wordt opnieuw gevraagd bij terugkeer", "warn"); });
+  } catch (e) { set($("wlState"), "geweigerd: " + e.name + " " + e.message, "bad"); log("Wake Lock: geweigerd " + e.name + " " + e.message); }
+}
+$("wlOn").onclick = () => { wantWakeLock = true; requestWakeLock(); };
+$("wlOff").onclick = async () => { wantWakeLock = false; if (wakeLock) await wakeLock.release(); wakeLock = null; set($("wlState"), "uit"); };
+document.addEventListener("visibilitychange", () => { if (wantWakeLock && document.visibilityState === "visible") requestWakeLock(); });
+
+// 2. Geolocation with gap detection.
+let watchId = null, count = 0, lastFix = 0, maxGap = 0;
+$("gpsOn").onclick = () => {
+  if (!("geolocation" in navigator)) { log("GPS: niet ondersteund"); return; }
+  if (watchId !== null) return;
+  count = 0; lastFix = 0; maxGap = 0;
+  watchId = navigator.geolocation.watchPosition((p) => {
+    const now = Date.now();
+    if (lastFix) {
+      const gap = (now - lastFix) / 1000;
+      if (gap > maxGap) { maxGap = gap; $("gpsGap").textContent = gap.toFixed(1) + " s"; }
+      if (gap > 5) log("GPS: gat van " + gap.toFixed(1) + " s");
+    }
+    lastFix = now; count++;
+    $("gpsCount").textContent = count;
+    $("gpsLast").textContent = p.coords.latitude.toFixed(5) + ", " + p.coords.longitude.toFixed(5) + " (±" + Math.round(p.coords.accuracy) + " m" + (p.coords.speed != null ? ", " + (p.coords.speed * 3.6).toFixed(0) + " km/u" : "") + ")";
+    if (count <= 3 || count % 30 === 0) log("GPS: meting " + count + ", ±" + Math.round(p.coords.accuracy) + " m");
+  }, (e) => log("GPS fout: " + e.code + " " + e.message), { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  log("GPS: gestart");
+};
+$("gpsOff").onclick = () => { if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; log("GPS: gestopt na " + count + " metingen, grootste gat " + maxGap.toFixed(1) + " s"); } };
+
+// 3. Web Speech API. Voices load asynchronously on Chrome; listen for voiceschanged.
+let voices = [];
+function loadVoices() {
+  if (!("speechSynthesis" in window)) { $("voiceInfo").textContent = "Spraak niet ondersteund door deze browser."; return; }
+  voices = speechSynthesis.getVoices();
+  const sel = $("voiceSel"); sel.innerHTML = "";
+  const useful = voices.filter((v) => /^(nl|en)/i.test(v.lang));
+  (useful.length ? useful : voices).forEach((v) => { const o = document.createElement("option"); o.value = v.name; o.textContent = v.name + " (" + v.lang + (v.localService ? ", op toestel" : ", online") + ")"; sel.appendChild(o); });
+  const nl = voices.filter((v) => /^nl/i.test(v.lang)).length;
+  $("voiceInfo").textContent = voices.length + " stemmen totaal, waarvan " + nl + " Nederlands.";
+  log("Stem: " + voices.length + " stemmen, " + nl + " Nederlands");
+}
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } else loadVoices();
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find((x) => x.name === $("voiceSel").value);
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "nl-NL";
+  u.onstart = () => log("Stem: begint te spreken");
+  u.onend = () => log("Stem: klaar");
+  u.onerror = (e) => log("Stem fout: " + e.error);
+  speechSynthesis.speak(u);
+}
+$("sayNow").onclick = () => speak("Over tweehonderd meter rechtsaf, de Keizersgracht op.");
+$("sayLater").onclick = () => { log("Stem: gepland over 20 s"); setTimeout(() => { log("Stem: timer afgegaan"); speak("Dit is de test van twintig seconden. Volgende stop: Prinsengracht 12."); }, 20000); };
+
+// 4. Silent audio loop. A generated one-second silent WAV, looped through an <audio> element
+// plus Media Session metadata, which is what Android looks at to treat a page as "playing media".
+let silentAudio = null;
+function silentWavUrl() {
+  const rate = 8000, n = rate, buf = new ArrayBuffer(44 + n), dv = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF"); dv.setUint32(4, 36 + n, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate, true);
+  dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, "data"); dv.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) dv.setUint8(44 + i, 128); // 8-bit unsigned PCM: 128 is silence
+  return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+}
+$("silOn").onclick = async () => {
+  if (!silentAudio) { silentAudio = new Audio(silentWavUrl()); silentAudio.loop = true; }
+  try {
+    await silentAudio.play();
+    if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: "Detour", artist: "Navigatie actief" });
+    set($("silState"), "speelt", "ok"); log("Stil geluid: speelt");
+  } catch (e) { set($("silState"), "geweigerd: " + e.message, "bad"); log("Stil geluid: geweigerd " + e.message); }
+};
+$("silOff").onclick = () => { if (silentAudio) silentAudio.pause(); set($("silState"), "uit"); log("Stil geluid: uit"); };
+
+// 5. CORS checks against the exact services the Android app uses (same base URLs as
+// PhotonGeocoder, ValhallaRoutingClient, OsrmRoutingClient and MapStyle.kt).
+const A = [4.8897, 52.3740], B = [4.9041, 52.3676]; // two points in Amsterdam
+const checks = [
+  ["Adres zoeken (Photon)", () => fetch("https://photon.komoot.io/api/?q=Damrak%201%20Amsterdam&limit=1")],
+  ["Route (Valhalla, POST zoals de app)", () => fetch("https://valhalla1.openstreetmap.de/route", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locations: [{ lat: A[1], lon: A[0] }, { lat: B[1], lon: B[0] }], costing: "auto", language: "nl-NL" }) })],
+  ["Route (Valhalla, GET zonder preflight)", () => fetch("https://valhalla1.openstreetmap.de/route?json=" + encodeURIComponent(JSON.stringify({ locations: [{ lat: A[1], lon: A[0] }, { lat: B[1], lon: B[0] }], costing: "auto" })))],
+  ["Route terugval (OSRM)", () => fetch("https://router.project-osrm.org/route/v1/driving/" + A.join(",") + ";" + B.join(",") + "?overview=false&steps=true")],
+  ["Kaartstijl (OpenFreeMap)", () => fetch("https://tiles.openfreemap.org/styles/liberty")],
+  ["Stemlijst (detour-tts-assets)", () => fetch("https://raw.githubusercontent.com/proairface/detour-tts-assets/main/voice-catalog.json")],
+];
+$("corsRun").onclick = async () => {
+  const list = $("corsList"); list.innerHTML = "";
+  for (const [name, run] of checks) {
+    const start = performance.now();
+    try {
+      const r = await run();
+      const ms = Math.round(performance.now() - start);
+      li(list, name + ": " + (r.ok ? "werkt" : "bereikbaar, maar HTTP " + r.status) + " (" + ms + " ms)", r.ok ? "ok" : "warn");
+      log("Dienst " + name + ": HTTP " + r.status + ", " + ms + " ms");
+    } catch (e) {
+      li(list, name + ": geblokkeerd of onbereikbaar (" + e.message + ")", "bad");
+      log("Dienst " + name + ": FOUT " + e.message);
+    }
+  }
+};
+
+// 6. Storage persistence and the smaller capabilities the plan relies on.
+$("capRun").onclick = async () => {
+  const list = $("capList"); list.innerHTML = "";
+  const yes = (b) => (b ? "ja" : "nee");
+  if (navigator.storage && navigator.storage.persist) {
+    const p = await navigator.storage.persist();
+    const est = await navigator.storage.estimate();
+    li(list, "Opslag blijvend: " + yes(p) + ", ruimte: " + Math.round(est.quota / 1e6) + " MB", p ? "ok" : "warn");
+    log("Opslag: persist=" + p + ", quota=" + Math.round(est.quota / 1e6) + " MB");
+  } else li(list, "Opslag blijvend: niet ondersteund", "bad");
+  const caps = [
+    ["Barcode lezen (BarcodeDetector)", "BarcodeDetector" in window],
+    ["Trillen", "vibrate" in navigator],
+    ["Delen (deelmenu)", "share" in navigator],
+    ["Map kiezen (showDirectoryPicker)", "showDirectoryPicker" in window],
+    ["Meldingen", "Notification" in window],
+    ["Service worker (installeerbaar)", "serviceWorker" in navigator],
+    ["WebAssembly (neurale stem)", typeof WebAssembly === "object"],
+    ["Wake Lock", "wakeLock" in navigator],
+  ];
+  for (const [name, ok] of caps) { li(list, name + ": " + yes(ok), ok ? "ok" : "warn"); log(name + ": " + yes(ok)); }
+  if ("BarcodeDetector" in window) {
+    try { const f = await BarcodeDetector.getSupportedFormats(); li(list, "Barcodeformaten: " + f.join(", ")); log("Barcodeformaten: " + f.join(", ")); } catch (e) { log("Barcodeformaten: fout " + e.message); }
+  }
+};
+
+// Log export: the share sheet on phones, clipboard as fallback.
+$("logShare").onclick = async () => {
+  const text = lines.join("\n");
+  if (navigator.share) { try { await navigator.share({ title: "Detour browsertest", text }); return; } catch (e) { log("Delen afgebroken: " + e.message); } }
+  $("logCopy").onclick();
+};
+$("logCopy").onclick = async () => { try { await navigator.clipboard.writeText(lines.join("\n")); log("Logboek gekopieerd"); } catch (e) { log("Kopiëren mislukt: " + e.message); } };
+$("logClear").onclick = () => { lines.length = 0; $("log").textContent = ""; };
+</script>
+</body>
+</html>
