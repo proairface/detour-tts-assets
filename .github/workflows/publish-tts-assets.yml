@@ -65,6 +65,28 @@ env:
   LIBRITTS_VOICE_ONNX_SHA256: 9127a559e11603f10b366d1a20ac7426826081dbc521de4c2420c57728d73f0f
   LIBRITTS_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/libritts/high/en_US-libritts-high.onnx.json
   LIBRITTS_VOICE_JSON_SHA256: 2efdc6d7f954588b8180132cbd9b8001933fdd00932c92bc92fd0d2028a9eb3d
+  # Four more Dutch voices, added after Pim was retired (the owner found it robotic, noisy and
+  # glitchy; its files stay published so older app builds that still list it keep working).
+  # All Piper 1.5 retrainings, CC0 datasets per each voice's own MODEL_CARD: ronnie, flemishguy
+  # and rdh itself are built on the rdh base (nl_BE, CC0); nathalie is finetuned from the U.S.
+  # English hifi_tts_92 base (CC BY 4.0, Hi-Fi TTS reader 92), which Detour credits in the app.
+  # Model checksums cross-checked against Hugging Face's own LFS oid for each file.
+  RONNIE_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx
+  RONNIE_VOICE_ONNX_SHA256: c6b69203247c9ff9aaadf59ec51147fffb16bb2c2892eb92d5b75d2f9d096622
+  RONNIE_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/ronnie/medium/nl_NL-ronnie-medium.onnx.json
+  RONNIE_VOICE_JSON_SHA256: bc75a8810d25fe8e12f44b70f5964913ab7ffbc253cf342d82ed8f112cc527b8
+  NATHALIE_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx
+  NATHALIE_VOICE_ONNX_SHA256: 2f12aea027806c24a0e9fb00080d2ee4cb0954604cc74e2fcdfe40b5d1015a09
+  NATHALIE_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/nathalie/medium/nl_BE-nathalie-medium.onnx.json
+  NATHALIE_VOICE_JSON_SHA256: eb3acc456a61317d72c34a5ca97a047e60a6e7b8b31a9b9cb9318d5217374034
+  RDH_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/rdh/medium/nl_BE-rdh-medium.onnx
+  RDH_VOICE_ONNX_SHA256: 59fcf2d6037e1c12386e3d2cf6721c727f286cfeec9db5617407d3bfb4c32559
+  RDH_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/rdh/medium/nl_BE-rdh-medium.onnx.json
+  RDH_VOICE_JSON_SHA256: 83a5719c3cf138cc5fd4a9ad7d6752982a7fb5ccf94b6b6d4a9637bcee1b5d46
+  FLEMISHGUY_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/flemishguy/medium/nl_BE-flemishguy-medium.onnx
+  FLEMISHGUY_VOICE_ONNX_SHA256: 09bdb83402af60c587dbb672cbca7d60d5c7911e2105d41d5beb9532c2b5e2c4
+  FLEMISHGUY_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/flemishguy/medium/nl_BE-flemishguy-medium.onnx.json
+  FLEMISHGUY_VOICE_JSON_SHA256: a7e68c357477390b63ff4690a66ee8e355bde98edbb91c49332943d89e57db43
 
 jobs:
   fetch-verify-publish:
@@ -95,6 +117,14 @@ jobs:
           fetch "$ALEX_VOICE_JSON_URL" "nl_NL-alex-medium.onnx.json" "$ALEX_VOICE_JSON_SHA256"
           fetch "$LIBRITTS_VOICE_ONNX_URL" "en_US-libritts-high.onnx" "$LIBRITTS_VOICE_ONNX_SHA256"
           fetch "$LIBRITTS_VOICE_JSON_URL" "en_US-libritts-high.onnx.json" "$LIBRITTS_VOICE_JSON_SHA256"
+          fetch "$RONNIE_VOICE_ONNX_URL" "nl_NL-ronnie-medium.onnx" "$RONNIE_VOICE_ONNX_SHA256"
+          fetch "$RONNIE_VOICE_JSON_URL" "nl_NL-ronnie-medium.onnx.json" "$RONNIE_VOICE_JSON_SHA256"
+          fetch "$NATHALIE_VOICE_ONNX_URL" "nl_BE-nathalie-medium.onnx" "$NATHALIE_VOICE_ONNX_SHA256"
+          fetch "$NATHALIE_VOICE_JSON_URL" "nl_BE-nathalie-medium.onnx.json" "$NATHALIE_VOICE_JSON_SHA256"
+          fetch "$RDH_VOICE_ONNX_URL" "nl_BE-rdh-medium.onnx" "$RDH_VOICE_ONNX_SHA256"
+          fetch "$RDH_VOICE_JSON_URL" "nl_BE-rdh-medium.onnx.json" "$RDH_VOICE_JSON_SHA256"
+          fetch "$FLEMISHGUY_VOICE_ONNX_URL" "nl_BE-flemishguy-medium.onnx" "$FLEMISHGUY_VOICE_ONNX_SHA256"
+          fetch "$FLEMISHGUY_VOICE_JSON_URL" "nl_BE-flemishguy-medium.onnx.json" "$FLEMISHGUY_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -102,6 +132,10 @@ jobs:
           cp previews/en_US-libritts-high-f3-preview.wav dist/
           cp previews/en_US-libritts-high-m6-preview.wav dist/
           cp previews/en_US-libritts-high-f9-preview.wav dist/
+          cp previews/nl_NL-ronnie-medium-preview.wav dist/
+          cp previews/nl_BE-nathalie-medium-preview.wav dist/
+          cp previews/nl_BE-rdh-medium-preview.wav dist/
+          cp previews/nl_BE-flemishguy-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -127,6 +161,10 @@ jobs:
             - `nl_NL-pim-medium.onnx` / `.onnx.json` and `nl_NL-alex-medium.onnx` / `.onnx.json` —
               two single-speaker Dutch voices, CC0, from the same source (`nl/nl_NL/pim/medium`,
               `nl/nl_NL/alex/medium`). Both offered in the app; the driver picks.
+            - `nl_NL-ronnie-medium`, `nl_BE-nathalie-medium`, `nl_BE-rdh-medium` and
+              `nl_BE-flemishguy-medium` (`.onnx`, `.onnx.json`, `-preview.wav`): four more Dutch
+              voices, Piper 1.5 retrainings with CC0 datasets. Nathalie's base model is
+              hifi_tts_92 (CC BY 4.0). Pim is no longer offered by current Detour builds.
             - `en_US-libritts-high.onnx` / `.onnx.json` — a second English option, alongside
               (not replacing) `ryan-high`: a 904-speaker model, CC BY 4.0, from the same source
               (`en/en_US/libritts/high`). Detour offers 3 of its speakers as separate picker
@@ -156,4 +194,16 @@ jobs:
             dist/en_US-libritts-high-f3-preview.wav
             dist/en_US-libritts-high-m6-preview.wav
             dist/en_US-libritts-high-f9-preview.wav
+            dist/nl_NL-ronnie-medium.onnx
+            dist/nl_NL-ronnie-medium.onnx.json
+            dist/nl_NL-ronnie-medium-preview.wav
+            dist/nl_BE-nathalie-medium.onnx
+            dist/nl_BE-nathalie-medium.onnx.json
+            dist/nl_BE-nathalie-medium-preview.wav
+            dist/nl_BE-rdh-medium.onnx
+            dist/nl_BE-rdh-medium.onnx.json
+            dist/nl_BE-rdh-medium-preview.wav
+            dist/nl_BE-flemishguy-medium.onnx
+            dist/nl_BE-flemishguy-medium.onnx.json
+            dist/nl_BE-flemishguy-medium-preview.wav
             dist/CHECKSUMS.txt
