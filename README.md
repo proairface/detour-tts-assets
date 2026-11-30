@@ -66,6 +66,16 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   `pim` is also the exact voice
   [KotlinG2P](https://github.com/proairface/KotlinG2P)'s `DutchG2P` phonemizer was itself tuned
   and by-ear-verified against during its own development.
+- `nl_NL-ronnie-medium`, `nl_BE-nathalie-medium`, `nl_BE-rdh-medium` and `nl_BE-flemishguy-medium`
+  (`.onnx` / `.onnx.json`, plus a `previews/*-preview.wav` clip each) — four more Dutch voices,
+  added after Pim was retired, picked by the owner by ear ("klinken echt veel beter dan Pim").
+  All are Piper 1.5 retrainings with **CC0** datasets per each voice's own `MODEL_CARD`: Ronnie
+  (Netherlands), Flemishguy and RDH (Belgium) are built on the `rdh` base (CC0); Nathalie
+  (Belgium) is finetuned from the U.S. English `hifi_tts_92` base, **CC BY 4.0**, which Detour
+  credits in the app. Piper 1.5 voices merge diphthongs into one symbol (`vowel_clusters`), so
+  only Detour builds with the shared `PiperPhonemeIds` reader can speak them. That is why they
+  are **not** in `voice-catalog.json`: an older build would offer them and then fail to load
+  them. Current builds carry them in their bundled list instead.
 - `en_US-libritts-high.onnx` / `.onnx.json` — a **second** English option, offered *alongside*
   `ryan-high`, not a replacement for it (the app owner hasn't decided on `ryan-high`'s own
   license question — see above). One 904-speaker Piper voice, **CC BY 4.0** (confirmed against
