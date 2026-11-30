@@ -50,17 +50,6 @@
       "sharedAssetId": "libritts-high"
     },
     {
-      "id": "pim",
-      "languageTag": "nl",
-      "displayName": "Pim",
-      "modelUrl": "https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-pim-medium.onnx",
-      "modelSha256": "403e58c3675c394f505c2428117bf34cc56e9542dcf6eadbdd3a84706c12e048",
-      "configUrl": "https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-pim-medium.onnx.json",
-      "configSha256": "08b58456ca00cf77123826b1712758f99d5fd19ddfb7ec7da8e1a715b047f642",
-      "previewUrl": "https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-pim-medium-preview.wav",
-      "previewSha256": "12e5baf98cd8c361941c5427140d095f26de70cb64d738a80326c88c7cdd5466"
-    },
-    {
       "id": "alex",
       "languageTag": "nl",
       "displayName": "Alex",

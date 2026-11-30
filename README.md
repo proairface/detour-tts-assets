@@ -56,8 +56,11 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   affected by that regardless of how the dataset question resolves.
 - `nl_NL-pim-medium.onnx` / `.onnx.json` and `nl_NL-alex-medium.onnx` / `.onnx.json` — two
   single-speaker Dutch voices, **CC0** (confirmed against each voice's own real `MODEL_CARD`),
-  same source (`nl/nl_NL/pim/medium`, `nl/nl_NL/alex/medium`). Both offered in the app; the
-  driver picks. Replace the single multi-speaker `nl_NL-mls-medium` voice this repo mirrored
+  same source (`nl/nl_NL/pim/medium`, `nl/nl_NL/alex/medium`). **Only Alex is offered now.**
+  Pim was retired on the owner's verdict after listening (robotic, noisy, glitches in the sound)
+  and is no longer in `voice-catalog.json`; the app also refuses it from an older manifest and
+  deletes it from a phone that has it. Pim's files stay in the release so an older app build
+  that still lists it keeps working. Replace the single multi-speaker `nl_NL-mls-medium` voice this repo mirrored
   previously — a real by-ear comparison found every one of that voice's 52 speakers sounded
   "artificial and robotic," while both of these single-speaker voices sounded clearly better.
   `pim` is also the exact voice

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detour stemtest</title>
+<!--
+  Fase 0, punt 3 van docs/WEB-DEMO-PLAN.md: hoe snel is een Piper-stem in de browser op een echte
+  telefoon? Zelfde invoer als location/PiperVoiceSynthesizer.kt (input, input_lengths, scales,
+  en sid bij meer sprekers; tempo 1,15x). De uitspraak is vooraf berekend met KotlinG2P v0.7.0
+  (DutchG2P/G2P.toEspeakIpa), dus deze pagina test alleen het model, niet de uitspraakregels.
+
+  Het model wordt niet gedownload door de pagina: GitHub Releases stuurt geen CORS-header, dus
+  de browser mag het niet ophalen. De chauffeur downloadt het bestand zelf (gewone download,
+  daar geldt CORS niet) en kiest het daarna hier.
+-->
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1b1f24; --muted:#5b6470; --ok:#1a7f37; --bad:#c62828; --warn:#9a6700; --accent:#1f5fbf; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111418; --card:#1b2027; --fg:#e8eaed; --muted:#9aa3ad; --ok:#4cc26b; --bad:#ff6b6b; --warn:#e3b341; --accent:#6ea8ff; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; font:16px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:1.35rem; margin:0 0 4px; } h2 { font-size:1.05rem; margin:0 0 8px; }
+  p { margin:4px 0 8px; color:var(--muted); }
+  section { background:var(--card); border-radius:14px; padding:14px; margin:12px 0; }
+  button { font:inherit; min-height:48px; padding:0 16px; margin:4px 6px 4px 0; border-radius:12px; border:0; background:var(--accent); color:#fff; }
+  button.ghost { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+  button:disabled { opacity:.45; }
+  a { color:var(--accent); }
+  ul { margin:4px 0; padding-left:20px; }
+  .stat { font-variant-numeric: tabular-nums; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+  pre { white-space:pre-wrap; word-break:break-word; font-size:12px; max-height:45vh; overflow:auto; background:var(--bg); padding:8px; border-radius:8px; }
+  select, input[type=file] { font:inherit; max-width:100%; min-height:44px; }
+</style>
+</head>
+<body>
+<h1>Detour stemtest</h1>
+<p>Meet hoe snel de neurale stem van Detour in deze browser praat. Alles gebeurt op je telefoon; er gaat geen tekst of geluid naar een server.</p>
+
+<section>
+  <h2>1. Download een stem</h2>
+  <p>Tik op een link. Je telefoon downloadt het model (.onnx) en de instellingen (.onnx.json). Download altijd allebei.</p>
+  <ul>
+    <li><b>Alex</b> (Nederlands, standaard, ~61 MB):
+      <a href="https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-alex-medium.onnx">model</a> ·
+      <a href="https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-alex-medium.onnx.json">instellingen</a></li>
+    <li><b>Ryan</b> (Engels, "high", groter en zwaarder):
+      <a href="https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/en_US-ryan-high.onnx">model</a> ·
+      <a href="https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/en_US-ryan-high.onnx.json">instellingen</a></li>
+  </ul>
+  <p>Begin met Alex. Ryan alleen als je ook wilt weten hoe een zwaardere stem het doet.</p>
+</section>
+
+<section>
+  <h2>2. Kies de twee bestanden</h2>
+  <p>Kies het .onnx-bestand en het .onnx.json-bestand tegelijk (lang indrukken om meer dan één te kiezen), of één voor één.</p>
+  <input id="files" type="file" multiple accept=".onnx,.json,application/json,application/octet-stream">
+  <div class="stat" id="fileState">Nog geen bestanden gekozen.</div>
+  <button id="load" disabled>Stem laden</button>
+  <div class="stat" id="loadState"></div>
+  <div class="stat warn" id="busy"></div>
+</section>
+
+<section>
+  <h2>3. Laten spreken</h2>
+  <div><select id="sentence"></select></div>
+  <button id="say" disabled>Spreek deze zin</button>
+  <button class="ghost" id="all" disabled>Meet alle zinnen</button>
+  <button class="ghost" id="later" disabled>Spreek over 20 seconden</button>
+  <div class="stat warn" id="busy2"></div>
+  <ul class="stat" id="results"></ul>
+  <p>"Snelheid" is de rekentijd gedeeld door de lengte van het geluid. Onder 1,0 is sneller dan praten; dan kan een melding meteen klinken. Boven 1,0 moet de chauffeur wachten.</p>
+  <p>"Over 20 seconden": druk erop en zet meteen het scherm op slot. Hoor je de stem? (De systeemstem lukte dat niet.)</p>
+</section>
+
+<section>
+  <h2>Logboek</h2>
+  <button id="logShare">Delen</button><button class="ghost" id="logCopy">Kopiëren</button>
+  <pre id="log"></pre>
+</section>
+
+<script>
+"use strict";
+// Precomputed with KotlinG2P v0.7.0, exactly as the Android app phonemizes (see the header).
+const SENTENCES = {
+  nl: [
+    ["Over tweehonderd meter rechtsaf, de Keizersgracht op.", "oːvər tʋˈeːhɔndərt mˈeːtər rˈɛxtsɑf də kˈɛɪzərsɣrɑxt ɔp."],
+    ["Sla linksaf naar de Prinsengracht. Daarna houdt u rechts aan.", "slˈaː lˈɪŋksɑf naːr də prˈɪnsənɣrɑxt. dˈaːrnaː hˈʌʊt ˈy rˈɛxts aːn."],
+    ["U bent aangekomen bij stop twaalf. Er zijn nog achttien stops te gaan.", "ˈy bˈɛnt ˈaːnɣəkˌoːmən bɛɪ stˈɔp tʋˈaːlf. ər zˈɛɪn nˈɔx ˈɑxtin stˈɔps tə ɣˈaːn."],
+    ["Let op: de route is aangepast. De volgende stop is Vijzelstraat vierenveertig.", "lˈɛt ˈɔp də rˈutə ˈɪs ˈaːŋɣəpɑst. də vˈɔlɣəndə stˈɔp ˈɪs vˈɛɪzəlstraːt vˈiːrənveːrtəx."],
+  ],
+  en: [
+    ["In two hundred meters, turn right onto Keizersgracht.", "ɪn tˈuː hˈʌndɹəd mˈiːɾɚz, tˈɜːn ɹˈaɪt ˈɑːntu kˈaɪzɚsɡɹəkt."],
+    ["Turn left onto Prinsengracht, then keep right.", "tˈɜːn lˈɛft ˈɑːntu pɹˈɪnsˈɛnɡɹəkt, ðˈɛn kˈiːp ɹˈaɪt."],
+    ["You have arrived at stop twelve. Eighteen stops to go.", "jˈuː hˈæv ɚˈaɪvd æt stˈɑːp twˈɛlv. eɪtˈiːn stˈɑːps tuː ɡˈoʊ."],
+    ["Note: the route has changed. The next stop is Vijzelstraat forty four.", "nˈoʊt: ðə ɹˈuːt hˈæz tʃˈeɪndʒd. ðə nˈɛkst stˈɑːp ɪz vˈɪdʒzəlstɹæt fˈɔːɹti fˈɔːɹ."],
+  ],
+};
+const TEMPO = 1.15; // PiperVoiceSynthesizer.SPEECH_TEMPO_MULTIPLIER
+// Pinned to the same onnxruntime version as the Android app (onnxruntime-android 1.29.0).
+// ?ort=<url> overrides it, used only to test this page offline.
+const ORT_BASE = new URLSearchParams(location.search).get("ort") || "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.29.0/dist/";
+
+const $ = (id) => document.getElementById(id);
+const t0 = Date.now(), lines = [];
+// The log is also kept in localStorage, so a run that ends in a frozen or killed tab can still
+// be read and shared after reopening the page (it shows up as "vorige keer").
+let previous = "";
+try { previous = localStorage.getItem("detour-stemtest-log") || ""; } catch (e) {}
+function log(msg) {
+  const d = new Date();
+  lines.push(d.toTimeString().slice(0, 8) + " +" + ((Date.now() - t0) / 1000).toFixed(1) + "s [" + document.visibilityState + "] " + msg);
+  $("log").textContent = lines.slice(-300).join("\n");
+  try { localStorage.setItem("detour-stemtest-log", lines.slice(-300).join("\n")); } catch (e) {}
+}
+if (previous) lines.push("--- vorige keer ---", ...previous.split("\n"), "--- nu ---");
+function li(text, cls) { const e = document.createElement("li"); e.textContent = text; if (cls) e.className = cls; $("results").appendChild(e); }
+log("Start. " + navigator.userAgent);
+log("Processorkernen: " + (navigator.hardwareConcurrency || "?") + ", crossOriginIsolated: " + self.crossOriginIsolated);
+document.addEventListener("visibilitychange", () => log("Zichtbaarheid: " + document.visibilityState));
+document.addEventListener("freeze", () => log("freeze (pagina stilgezet door browser)"));
+
+let modelFile = null, configFile = null, config = null, lang = "nl", audioCtx = null;
+
+$("files").onchange = () => {
+  for (const f of $("files").files) {
+    if (/\.onnx$/i.test(f.name)) modelFile = f;
+    else if (/\.json$/i.test(f.name)) configFile = f;
+  }
+  $("fileState").textContent = "Model: " + (modelFile ? modelFile.name + " (" + (modelFile.size / 1e6).toFixed(1) + " MB)" : "nog niet gekozen") +
+    " · Instellingen: " + (configFile ? configFile.name : "nog niet gekozen");
+  $("load").disabled = !(modelFile && configFile);
+};
+
+// The model runs in a Web Worker, never on the page's own thread. A first version ran it on
+// the page thread and froze the owner's tab for good on a phone: while the model computes, a
+// page thread can't draw, take taps or even reload. The worker is built from a Blob (always
+// same-origin) and pulls onnxruntime-web in with importScripts, which may be cross-origin.
+const WORKER_SRC = `
+let session = null, cfg = null, idMap = null;
+self.onmessage = async (e) => {
+  const m = e.data;
+  try {
+    if (m.type === "load") {
+      importScripts(m.ortBase + "ort.wasm.min.js");
+      ort.env.wasm.wasmPaths = m.ortBase;
+      ort.env.wasm.numThreads = m.threads;
+      cfg = m.config;
+      idMap = new Map(Object.entries(cfg.phoneme_id_map).map(([k, v]) => [k, v[0]]));
+      const c = performance.now();
+      session = await ort.InferenceSession.create(new Uint8Array(m.model), { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+      postMessage({ type: "loaded", ms: performance.now() - c, inputs: session.inputNames });
+    } else if (m.type === "synth") {
+      // Same id layout as PiperVoiceSynthesizer.toPhonemeIds: ^, each character then _, then $.
+      const ids = [idMap.get("^")];
+      for (const ch of m.ipa) {
+        const id = idMap.get(ch);
+        if (id === undefined) throw new Error("teken '" + ch + "' staat niet in deze stem");
+        ids.push(id, idMap.get("_"));
+      }
+      ids.push(idMap.get("$"));
+      const inf = cfg.inference;
+      const feeds = {
+        input: new ort.Tensor("int64", BigInt64Array.from(ids, BigInt), [1, ids.length]),
+        input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
+        scales: new ort.Tensor("float32", Float32Array.from([inf.noise_scale, inf.length_scale * m.tempo, inf.noise_w]), [3]),
+      };
+      if (cfg.num_speakers > 1) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+      const a = performance.now();
+      const out = await session.run(feeds);
+      const ms = performance.now() - a;
+      const audio = Float32Array.from(out[session.outputNames[0]].data);
+      postMessage({ type: "audio", id: m.id, ms, audio }, [audio.buffer]);
+    }
+  } catch (err) {
+    postMessage({ type: "error", id: m.id, message: String(err && err.message || err) });
+  }
+};`;
+let worker = null, nextId = 0;
+const pending = new Map();
+function startWorker() {
+  worker = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" })));
+  worker.onerror = (e) => { log("Rekenthread gecrasht: " + (e.message || "onbekend") + " (mogelijk geheugen vol)"); for (const p of pending.values()) p.bad(new Error("rekenthread gecrasht")); pending.clear(); };
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "loaded" || (m.type === "error" && m.id === undefined)) { const p = pending.get("load"); pending.delete("load"); m.type === "loaded" ? p.ok(m) : p.bad(new Error(m.message)); return; }
+    const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+    m.type === "audio" ? p.ok(m) : p.bad(new Error(m.message));
+  };
+}
+function ask(key, msg, transfer) { return new Promise((ok, bad) => { pending.set(key, { ok, bad }); worker.postMessage(msg, transfer || []); }); }
+
+// A visible running clock while the worker computes: on a slow phone this shows "still
+// working, 14 s so far" instead of a page that looks dead.
+let busyTimer = null;
+function busy(label) {
+  const start = performance.now();
+  const show = (t) => { $("busy").textContent = t; $("busy2").textContent = t; };
+  show(label + "...");
+  busyTimer = setInterval(() => show(label + "... " + ((performance.now() - start) / 1000).toFixed(0) + " s (de pagina blijft bruikbaar)"), 500);
+}
+function idle() { clearInterval(busyTimer); $("busy").textContent = ""; $("busy2").textContent = ""; }
+
+$("load").onclick = async () => {
+  $("load").disabled = true;
+  try {
+    config = JSON.parse(await configFile.text());
+    lang = String((config.language && config.language.code) || (config.espeak && config.espeak.voice) || "nl").toLowerCase().startsWith("en") ? "en" : "nl";
+    const b = performance.now();
+    const model = await modelFile.arrayBuffer();
+    const readMs = performance.now() - b;
+    if (!worker) startWorker();
+    // Single-threaded unless the host sends COOP/COEP headers (githack doesn't); the real
+    // app's host can, which would let onnxruntime use more cores.
+    const threads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
+    busy("Stem laden");
+    log("Stem laden: " + modelFile.name + " gelezen in " + Math.round(readMs) + " ms, naar rekenthread, threads " + threads);
+    const r = await ask("load", { type: "load", ortBase: ORT_BASE, threads, config, model }, [model]);
+    idle();
+    log("Stem geladen: model klaarzetten " + Math.round(r.ms) + " ms, sprekers " + config.num_speakers + ", taal " + lang + ", invoer " + r.inputs.join(", "));
+    $("loadState").textContent = "Geladen in " + ((readMs + r.ms) / 1000).toFixed(1) + " s (" + lang.toUpperCase() + ").";
+    $("loadState").className = "stat ok";
+    const sel = $("sentence"); sel.innerHTML = "";
+    SENTENCES[lang].forEach(([text], i) => { const o = document.createElement("option"); o.value = i; o.textContent = text; sel.appendChild(o); });
+    ["say", "all", "later"].forEach((id) => ($(id).disabled = false));
+  } catch (e) {
+    idle();
+    $("loadState").textContent = "Mislukt: " + e.message; $("loadState").className = "stat bad";
+    log("Laden mislukt: " + e.message);
+    $("load").disabled = false;
+  }
+};
+
+async function synthesize(ipa) {
+  const id = ++nextId;
+  log("Rekenen begint (zin van " + ipa.length + " tekens)");
+  busy("Rekenen");
+  try {
+    const r = await ask(id, { type: "synth", id, ipa, tempo: TEMPO });
+    return { audio: r.audio, ms: r.ms, seconds: r.audio.length / config.audio.sample_rate };
+  } finally { idle(); }
+}
+
+function play(audio) {
+  if (!audioCtx) audioCtx = new AudioContext();
+  const buf = audioCtx.createBuffer(1, audio.length, config.audio.sample_rate);
+  buf.copyToChannel(audio instanceof Float32Array ? audio : Float32Array.from(audio), 0);
+  const src = audioCtx.createBufferSource(); src.buffer = buf; src.connect(audioCtx.destination);
+  return new Promise((ok) => { src.onended = ok; src.start(); });
+}
+
+async function measure(i, speak) {
+  const [text, ipa] = SENTENCES[lang][i];
+  const r = await synthesize(ipa);
+  const rtf = r.ms / 1000 / r.seconds;
+  let peak = 0; for (const s of r.audio) peak = Math.max(peak, Math.abs(s));
+  const line = "Zin " + (i + 1) + ": rekentijd " + (r.ms / 1000).toFixed(2) + " s voor " + r.seconds.toFixed(2) + " s geluid, snelheid " + rtf.toFixed(2);
+  li(line, rtf < 0.5 ? "ok" : rtf < 1 ? "warn" : "bad");
+  log(line + ", piek " + peak.toFixed(2) + " (" + text + ")");
+  if (speak) { const p = performance.now(); await play(r.audio); log("Afgespeeld (" + ((performance.now() - p) / 1000).toFixed(1) + " s)"); }
+  return r;
+}
+
+$("say").onclick = async () => {
+  if (!audioCtx) audioCtx = new AudioContext(); // created inside the tap, or mobile browsers keep it muted
+  try { await measure(+$("sentence").value, true); } catch (e) { log("Fout: " + e.message); li("Fout: " + e.message, "bad"); }
+};
+$("all").onclick = async () => {
+  if (!audioCtx) audioCtx = new AudioContext();
+  $("all").disabled = true;
+  try {
+    // The first run includes one-off warm-up work, so it is measured separately.
+    for (let i = 0; i < SENTENCES[lang].length; i++) await measure(i, false);
+    log("Tweede ronde (opgewarmd):");
+    let total = 0, audio = 0;
+    for (let i = 0; i < SENTENCES[lang].length; i++) { const r = await measure(i, false); total += r.ms / 1000; audio += r.seconds; }
+    const avg = total / audio;
+    li("Gemiddeld opgewarmd: snelheid " + avg.toFixed(2), avg < 0.5 ? "ok" : avg < 1 ? "warn" : "bad");
+    log("Gemiddeld opgewarmd: " + total.toFixed(2) + " s rekenen voor " + audio.toFixed(2) + " s geluid, snelheid " + avg.toFixed(2));
+  } catch (e) { log("Fout: " + e.message); li("Fout: " + e.message, "bad"); }
+  $("all").disabled = false;
+};
+$("later").onclick = () => {
+  if (!audioCtx) audioCtx = new AudioContext();
+  log("Neurale stem: gepland over 20 s");
+  setTimeout(async () => {
+    log("Neurale stem: timer afgegaan, audio-status " + audioCtx.state);
+    try { await measure(+$("sentence").value, true); } catch (e) { log("Fout op de achtergrond: " + e.message); }
+  }, 20000);
+};
+
+$("logShare").onclick = async () => {
+  const text = lines.join("\n");
+  if (navigator.share) { try { await navigator.share({ title: "Detour stemtest", text }); return; } catch (e) { log("Delen afgebroken: " + e.message); } }
+  $("logCopy").onclick();
+};
+$("logCopy").onclick = async () => { try { await navigator.clipboard.writeText(lines.join("\n")); log("Logboek gekopieerd"); } catch (e) { log("Kopiëren mislukt: " + e.message); } };
+</script>
+</body>
+</html>
