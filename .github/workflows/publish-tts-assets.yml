@@ -47,13 +47,18 @@ env:
   # voice they replace (CC-BY 4.0) and than the English voice above. "pim" is the same voice
   # DutchG2P (github.com/proairface/KotlinG2P) was itself tuned and by-ear-verified against
   # during its own development — see that repo's docs/DUTCH-G2P-HANDOVER.md.
-  PIM_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx
+  # ⚠️ Pim and Alex are fetched from this repo's own release, not Hugging Face: in late 2026 Piper
+  # replaced both files there with Piper 1.5 retrainings (different bytes, so the pinned checksums
+  # below failed this workflow on 30 November 2026). Detour ships the older Piper 1.0 Alex, and
+  # older app builds still list Pim, so the copies already published here are the source now.
+  # Same pinned checksums: a changed file still fails the job.
+  PIM_VOICE_ONNX_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-pim-medium.onnx
   PIM_VOICE_ONNX_SHA256: 403e58c3675c394f505c2428117bf34cc56e9542dcf6eadbdd3a84706c12e048
-  PIM_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/pim/medium/nl_NL-pim-medium.onnx.json
+  PIM_VOICE_JSON_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-pim-medium.onnx.json
   PIM_VOICE_JSON_SHA256: 08b58456ca00cf77123826b1712758f99d5fd19ddfb7ec7da8e1a715b047f642
-  ALEX_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx
+  ALEX_VOICE_ONNX_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-alex-medium.onnx
   ALEX_VOICE_ONNX_SHA256: 22f0497c4d895a09fbc6a469459aa8954ea0955d3c6e19dbcc2e23acbb93e30b
-  ALEX_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/alex/medium/nl_NL-alex-medium.onnx.json
+  ALEX_VOICE_JSON_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/nl_NL-alex-medium.onnx.json
   ALEX_VOICE_JSON_SHA256: 9ea643871742c038511b6aaf20e6fc098a78a11968122d2f6ca3e50403423f95
   # A second English option, alongside ryan-high (not a replacement — see README.md): one
   # 904-speaker multi-speaker model, CC BY 4.0, trained from scratch on LibriTTS (OpenSLR/60) —
@@ -180,6 +185,12 @@ jobs:
             ever needs to change. See `docs/PROJECT-STATE.md` in the detour repo for why these
             specific voices were chosen.
           prerelease: true
+          # Never delete and re-upload a file that is already published: since Hugging Face
+          # replaced Pim and Alex, this release holds the only copy of the Piper 1.0 Alex that
+          # Detour ships, and an upload failing halfway through an overwrite would lose it.
+          # New files are added; existing ones stay byte for byte. CHECKSUMS.txt, which can always
+          # be regenerated, is replaced in the next step.
+          overwrite_files: false
           files: |
             dist/en_US-ryan-high.onnx
             dist/en_US-ryan-high.onnx.json
@@ -207,3 +218,8 @@ jobs:
             dist/nl_BE-flemishguy-medium.onnx.json
             dist/nl_BE-flemishguy-medium-preview.wav
             dist/CHECKSUMS.txt
+
+      - name: Replace CHECKSUMS.txt on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload tts-assets-v1 dist/CHECKSUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
