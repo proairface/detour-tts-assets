@@ -76,6 +76,23 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   only Detour builds with the shared `PiperPhonemeIds` reader can speak them. That is why they
   are **not** in `voice-catalog.json`: an older build would offer them and then fail to load
   them. Current builds carry them in their bundled list instead.
+- Seven English voices, Piper 1.5 medium (fast enough for a browser and a budget phone), picked
+  by the owner by ear on 1 December 2026, with a `previews/*-preview.wav` clip each:
+  - `en_US-kathleen-medium` (Kathleen): dataset CC0; base `hifi_tts_92` (CC BY 4.0).
+  - `en_GB-alba-medium` (Alba): dataset University of Edinburgh DataShare 10283/3270, CC BY 4.0;
+    base `hifi_tts_92`.
+  - `en_GB-cori-medium` (Cori): Hi-Fi TTS reader 92 (Cori Samuel), CC BY 4.0, NVIDIA.
+  - `en_GB-vctk-medium`, speakers **p274** and **p247**: CSTR VCTK Corpus (University of
+    Edinburgh), CC BY 4.0; base `hifi_tts_92`. One 109-speaker file serves both.
+  - `en_GB-aru-medium`, speaker **06**: ARU Speech Corpus (University of Liverpool), CC BY 4.0;
+    base `hifi_tts_92`.
+  - `en_GB-northern_english_male-medium`: Crowdsourced UK and Ireland English Dialect speech data
+    set (OpenSLR 83, Google), **CC BY-SA 4.0**; base `rdh` (CC0). The file is offered unchanged.
+
+  Detour shows these credits in the app. British voices need KotlinG2P's British mode: they were
+  trained on espeak's `en-gb-x-rp`, not American, pronunciation. Like the Piper 1.5 Dutch voices,
+  they are not in `voice-catalog.json`, because builds older than `PiperPhonemeIds` cannot read
+  them.
 - `en_US-libritts-high.onnx` / `.onnx.json` — a **second** English option, offered *alongside*
   `ryan-high`, not a replacement for it (the app owner hasn't decided on `ryan-high`'s own
   license question — see above). One 904-speaker Piper voice, **CC BY 4.0** (confirmed against

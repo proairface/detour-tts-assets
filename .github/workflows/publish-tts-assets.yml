@@ -93,6 +93,38 @@ env:
   FLEMISHGUY_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_BE/flemishguy/medium/nl_BE-flemishguy-medium.onnx.json
   FLEMISHGUY_VOICE_JSON_SHA256: a7e68c357477390b63ff4690a66ee8e355bde98edbb91c49332943d89e57db43
 
+  # Seven English voices the owner picked by ear (1 December 2026): Kathleen (US), Alba and Cori
+  # (GB, women), and four British men: VCTK speakers p274 and p247 (one multi-speaker file),
+  # ARU speaker 06, and Northern English Male. All Piper 1.5 (medium, fast enough for a browser
+  # and a budget phone). Licences per each MODEL_CARD: hifi_tts_92 base (CC BY 4.0) for all but
+  # Northern English Male (rdh base, CC0); datasets CC0 (Kathleen), CC BY 4.0 (Alba, Cori, VCTK,
+  # ARU) and CC BY-SA 4.0 (Northern English Male, OpenSLR 83). Model checksums match Hugging
+  # Face's own LFS oids. British voices need KotlinG2P's British mode (Accent.BRITISH).
+  KATHLEEN_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx
+  KATHLEEN_VOICE_ONNX_SHA256: 173115e17ff8efb7aa895a4957fb0bccf7c6d9048d82f8c5821902a68f959cc3
+  KATHLEEN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/kathleen/medium/en_US-kathleen-medium.onnx.json
+  KATHLEEN_VOICE_JSON_SHA256: 9cb87b28715abfe6d73a70df52283fe29849950ecce74d2c36556db91d93c124
+  ALBA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx
+  ALBA_VOICE_ONNX_SHA256: 1f9da809b6da1ef4190bb5dd6cce4f4af803274539e9cf9e0693085150bac3d7
+  ALBA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx.json
+  ALBA_VOICE_JSON_SHA256: ed4b1f015a8aae5eb26d4bdeed7b712c660f5698a0dd954aa6df9c8be60b900b
+  CORI_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/medium/en_GB-cori-medium.onnx
+  CORI_VOICE_ONNX_SHA256: 2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995
+  CORI_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/medium/en_GB-cori-medium.onnx.json
+  CORI_VOICE_JSON_SHA256: 7204f5ead17759278419129290e51ebb414f09f7ac6cd0e567532592956bbbac
+  VCTK_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/en_GB-vctk-medium.onnx
+  VCTK_VOICE_ONNX_SHA256: fc3d92d266b1a6c03af2a38215e0eee430ca7fb360f641d7c3dcb17c7670c0f3
+  VCTK_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/vctk/medium/en_GB-vctk-medium.onnx.json
+  VCTK_VOICE_JSON_SHA256: 8cc5a7678bf893c35cb6fde5d0812fb7e2b63e1eef54db250afd525277471f2d
+  ARU_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/aru/medium/en_GB-aru-medium.onnx
+  ARU_VOICE_ONNX_SHA256: cbdeeec713222dc17fb8f52212b62b30b8ddbaa521a6781022ed86a4a136e5bc
+  ARU_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/aru/medium/en_GB-aru-medium.onnx.json
+  ARU_VOICE_JSON_SHA256: 3575c270d9bc0f8b3fe4e9a0190eef03492a4f35d4dffe5f1cbd0de258b6f3c8
+  NORTHERN_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx
+  NORTHERN_VOICE_ONNX_SHA256: 41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb
+  NORTHERN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx.json
+  NORTHERN_VOICE_JSON_SHA256: 0159d481609238e47e31114496d004b86d7b49d1f95a81adfb6e5ff758d99013
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -130,6 +162,18 @@ jobs:
           fetch "$RDH_VOICE_JSON_URL" "nl_BE-rdh-medium.onnx.json" "$RDH_VOICE_JSON_SHA256"
           fetch "$FLEMISHGUY_VOICE_ONNX_URL" "nl_BE-flemishguy-medium.onnx" "$FLEMISHGUY_VOICE_ONNX_SHA256"
           fetch "$FLEMISHGUY_VOICE_JSON_URL" "nl_BE-flemishguy-medium.onnx.json" "$FLEMISHGUY_VOICE_JSON_SHA256"
+          fetch "$KATHLEEN_VOICE_ONNX_URL" "en_US-kathleen-medium.onnx" "$KATHLEEN_VOICE_ONNX_SHA256"
+          fetch "$KATHLEEN_VOICE_JSON_URL" "en_US-kathleen-medium.onnx.json" "$KATHLEEN_VOICE_JSON_SHA256"
+          fetch "$ALBA_VOICE_ONNX_URL" "en_GB-alba-medium.onnx" "$ALBA_VOICE_ONNX_SHA256"
+          fetch "$ALBA_VOICE_JSON_URL" "en_GB-alba-medium.onnx.json" "$ALBA_VOICE_JSON_SHA256"
+          fetch "$CORI_VOICE_ONNX_URL" "en_GB-cori-medium.onnx" "$CORI_VOICE_ONNX_SHA256"
+          fetch "$CORI_VOICE_JSON_URL" "en_GB-cori-medium.onnx.json" "$CORI_VOICE_JSON_SHA256"
+          fetch "$VCTK_VOICE_ONNX_URL" "en_GB-vctk-medium.onnx" "$VCTK_VOICE_ONNX_SHA256"
+          fetch "$VCTK_VOICE_JSON_URL" "en_GB-vctk-medium.onnx.json" "$VCTK_VOICE_JSON_SHA256"
+          fetch "$ARU_VOICE_ONNX_URL" "en_GB-aru-medium.onnx" "$ARU_VOICE_ONNX_SHA256"
+          fetch "$ARU_VOICE_JSON_URL" "en_GB-aru-medium.onnx.json" "$ARU_VOICE_JSON_SHA256"
+          fetch "$NORTHERN_VOICE_ONNX_URL" "en_GB-northern_english_male-medium.onnx" "$NORTHERN_VOICE_ONNX_SHA256"
+          fetch "$NORTHERN_VOICE_JSON_URL" "en_GB-northern_english_male-medium.onnx.json" "$NORTHERN_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -141,6 +185,13 @@ jobs:
           cp previews/nl_BE-nathalie-medium-preview.wav dist/
           cp previews/nl_BE-rdh-medium-preview.wav dist/
           cp previews/nl_BE-flemishguy-medium-preview.wav dist/
+          cp previews/en_US-kathleen-medium-preview.wav dist/
+          cp previews/en_GB-alba-medium-preview.wav dist/
+          cp previews/en_GB-cori-medium-preview.wav dist/
+          cp previews/en_GB-northern_english_male-medium-preview.wav dist/
+          cp previews/en_GB-vctk-medium-p274-preview.wav dist/
+          cp previews/en_GB-vctk-medium-p247-preview.wav dist/
+          cp previews/en_GB-aru-medium-06-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -170,6 +221,10 @@ jobs:
               `nl_BE-flemishguy-medium` (`.onnx`, `.onnx.json`, `-preview.wav`): four more Dutch
               voices, Piper 1.5 retrainings with CC0 datasets. Nathalie's base model is
               hifi_tts_92 (CC BY 4.0). Pim is no longer offered by current Detour builds.
+            - Seven English voices (Piper 1.5, medium): `en_US-kathleen-medium`, `en_GB-alba-medium`,
+              `en_GB-cori-medium`, `en_GB-vctk-medium` (speakers p274, p247),
+              `en_GB-aru-medium` (speaker 06) and `en_GB-northern_english_male-medium`, each with
+              a preview clip. See README.md for the licences and credits.
             - `en_US-libritts-high.onnx` / `.onnx.json` — a second English option, alongside
               (not replacing) `ryan-high`: a 904-speaker model, CC BY 4.0, from the same source
               (`en/en_US/libritts/high`). Detour offers 3 of its speakers as separate picker
@@ -217,6 +272,25 @@ jobs:
             dist/nl_BE-flemishguy-medium.onnx
             dist/nl_BE-flemishguy-medium.onnx.json
             dist/nl_BE-flemishguy-medium-preview.wav
+            dist/en_US-kathleen-medium.onnx
+            dist/en_US-kathleen-medium.onnx.json
+            dist/en_GB-alba-medium.onnx
+            dist/en_GB-alba-medium.onnx.json
+            dist/en_GB-cori-medium.onnx
+            dist/en_GB-cori-medium.onnx.json
+            dist/en_GB-vctk-medium.onnx
+            dist/en_GB-vctk-medium.onnx.json
+            dist/en_GB-aru-medium.onnx
+            dist/en_GB-aru-medium.onnx.json
+            dist/en_GB-northern_english_male-medium.onnx
+            dist/en_GB-northern_english_male-medium.onnx.json
+            dist/en_US-kathleen-medium-preview.wav
+            dist/en_GB-alba-medium-preview.wav
+            dist/en_GB-cori-medium-preview.wav
+            dist/en_GB-northern_english_male-medium-preview.wav
+            dist/en_GB-vctk-medium-p274-preview.wav
+            dist/en_GB-vctk-medium-p247-preview.wav
+            dist/en_GB-aru-medium-06-preview.wav
             dist/CHECKSUMS.txt
 
       - name: Replace CHECKSUMS.txt on the release
