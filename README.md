@@ -93,6 +93,10 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   trained on espeak's `en-gb-x-rp`, not American, pronunciation. Like the Piper 1.5 Dutch voices,
   they are not in `voice-catalog.json`, because builds older than `PiperPhonemeIds` cannot read
   them.
+- **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
+  and with clean English voices available the owner chose to drop it. It is out of
+  `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
+  in the release so older builds keep working.
 - `en_US-libritts-high.onnx` / `.onnx.json` — a **second** English option, offered *alongside*
   `ryan-high`, not a replacement for it (the app owner hasn't decided on `ryan-high`'s own
   license question — see above). One 904-speaker Piper voice, **CC BY 4.0** (confirmed against
