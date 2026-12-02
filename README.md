@@ -120,6 +120,12 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   own `sid`), then committed straight into [`previews/`](previews/) in this repo. No upstream
   source or checksum to verify these against; this repo *is* the source, same as any other
   committed file.
+- `nl_NL-ronnie-medium-preview-v2.wav` / `en_US-kathleen-medium-preview-v2.wav` /
+  `en_GB-vctk-medium-p274-preview-v2.wav` — the same preview sentence re-made on 2 December 2026
+  with each voice's current sound settings in Detour (tempo; for Oliver, p274, also more variation
+  and the clarity filter), through the same harness and the KotlinG2P build Detour pins. New
+  names rather than replacements, because the release never overwrites a published file and
+  older Detour builds still pin the originals' checksums.
 - `CHECKSUMS.txt` — SHA-256 of every file above.
 
 See the release page itself for the exact source links and checksums for the files actually
