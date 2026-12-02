@@ -192,6 +192,9 @@ jobs:
           cp previews/en_GB-vctk-medium-p274-preview.wav dist/
           cp previews/en_GB-vctk-medium-p247-preview.wav dist/
           cp previews/en_GB-aru-medium-06-preview.wav dist/
+          cp previews/nl_NL-ronnie-medium-preview-v2.wav dist/
+          cp previews/en_US-kathleen-medium-preview-v2.wav dist/
+          cp previews/en_GB-vctk-medium-p274-preview-v2.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -225,6 +228,10 @@ jobs:
               `en_GB-cori-medium`, `en_GB-vctk-medium` (speakers p274, p247),
               `en_GB-aru-medium` (speaker 06) and `en_GB-northern_english_male-medium`, each with
               a preview clip. See README.md for the licences and credits.
+            - `nl_NL-ronnie-medium-preview-v2.wav`, `en_US-kathleen-medium-preview-v2.wav`,
+              `en_GB-vctk-medium-p274-preview-v2.wav`: the same sentence again with each voice's
+              current sound settings (tempo; for Oliver also variation and the clarity filter).
+              New names because files here are never overwritten; older builds keep the originals.
             - `en_US-libritts-high.onnx` / `.onnx.json` — a second English option, alongside
               (not replacing) `ryan-high`: a 904-speaker model, CC BY 4.0, from the same source
               (`en/en_US/libritts/high`). Detour offers 3 of its speakers as separate picker
@@ -291,6 +298,9 @@ jobs:
             dist/en_GB-vctk-medium-p274-preview.wav
             dist/en_GB-vctk-medium-p247-preview.wav
             dist/en_GB-aru-medium-06-preview.wav
+            dist/nl_NL-ronnie-medium-preview-v2.wav
+            dist/en_US-kathleen-medium-preview-v2.wav
+            dist/en_GB-vctk-medium-p274-preview-v2.wav
             dist/CHECKSUMS.txt
 
       - name: Replace CHECKSUMS.txt on the release
