@@ -93,6 +93,16 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   trained on espeak's `en-gb-x-rp`, not American, pronunciation. Like the Piper 1.5 Dutch voices,
   they are not in `voice-catalog.json`, because builds older than `PiperPhonemeIds` cannot read
   them.
+- Spanish, Italian and Ukrainian voices, medium quality, picked by the owner by ear on
+  23 December 2026, with a preview clip per voice. Licences read from each `MODEL_CARD`:
+  - `es_ES-sharvard-medium`: one file with a man (speaker 0) and a woman (speaker 1). Sharvard
+    Corpus, University of Edinburgh DataShare 10283/574, **CC BY 3.0**; base `hifi_tts_92`
+    (CC BY 4.0).
+  - `it_IT-paola-medium` (Paola): dataset CC0; base `hifi_tts_92` (CC BY 4.0).
+  - `uk_UA-ukrainian_tts-medium`, speakers **mykyta** (1) and **tetiana** (2): dataset CC0,
+    trained from scratch.
+
+  Not in `voice-catalog.json`: older Detour builds have no reader for these languages.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
