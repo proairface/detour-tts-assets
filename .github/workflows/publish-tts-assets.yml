@@ -196,6 +196,13 @@ env:
   JIRKA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx.json
   JIRKA_VOICE_JSON_SHA256: 0f3e02a631b1c17b4d6bb2fda7f113d5d52788c6494884f4e376b4b6f50cea1e
 
+  # Romanian, picked by the owner by ear (23 December 2026). Per its MODEL_CARD it is CC0, finetuned from
+  # rdh (CC0).
+  MIHAI_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx
+  MIHAI_VOICE_ONNX_SHA256: ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29
+  MIHAI_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx.json
+  MIHAI_VOICE_JSON_SHA256: 676076b40563fd494fca394265b0a90f9a984f2949b89ed3c83447917b3e8f3a
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -271,6 +278,8 @@ jobs:
           fetch "$CADU_VOICE_JSON_URL" "pt_BR-cadu-medium.onnx.json" "$CADU_VOICE_JSON_SHA256"
           fetch "$JIRKA_VOICE_ONNX_URL" "cs_CZ-jirka-medium.onnx" "$JIRKA_VOICE_ONNX_SHA256"
           fetch "$JIRKA_VOICE_JSON_URL" "cs_CZ-jirka-medium.onnx.json" "$JIRKA_VOICE_JSON_SHA256"
+          fetch "$MIHAI_VOICE_ONNX_URL" "ro_RO-mihai-medium.onnx" "$MIHAI_VOICE_ONNX_SHA256"
+          fetch "$MIHAI_VOICE_JSON_URL" "ro_RO-mihai-medium.onnx.json" "$MIHAI_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -309,6 +318,7 @@ jobs:
           cp previews/fr_FR-upmc-medium-pierre-preview.wav dist/
           cp previews/pt_BR-cadu-medium-preview.wav dist/
           cp previews/cs_CZ-jirka-medium-preview.wav dist/
+          cp previews/ro_RO-mihai-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -348,6 +358,7 @@ jobs:
             - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
             - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
             - `pt_BR-cadu-medium` and `cs_CZ-jirka-medium` (both men), each with a preview clip.
+            - `ro_RO-mihai-medium` (a man), with a preview clip.
             - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
               and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
               README.md for the licences and credits.
@@ -445,6 +456,9 @@ jobs:
             dist/cs_CZ-jirka-medium.onnx.json
             dist/pt_BR-cadu-medium-preview.wav
             dist/cs_CZ-jirka-medium-preview.wav
+            dist/ro_RO-mihai-medium.onnx
+            dist/ro_RO-mihai-medium.onnx.json
+            dist/ro_RO-mihai-medium-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
