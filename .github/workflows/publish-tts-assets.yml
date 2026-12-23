@@ -154,6 +154,17 @@ env:
   DARKMAN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx.json
   DARKMAN_VOICE_JSON_SHA256: 1208a7d257daba8d0a421e9f55ec8210db009d785cd4f7e0b0c9936b3168f1a0
 
+  # Hungarian, picked by the owner by ear (23 December 2026). Both CC0 per their MODEL_CARD; Berta is
+  # finetuned from hifi_tts_92 (CC BY 4.0), Imre from rdh (CC0).
+  BERTA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx
+  BERTA_VOICE_ONNX_SHA256: dfab34c778ca19b3c8aa9a87dc1f542def96810419920f51330567093068478b
+  BERTA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/berta/medium/hu_HU-berta-medium.onnx.json
+  BERTA_VOICE_JSON_SHA256: 82683edde9a71a9779660bfa5b06e277236d8c196dc75141d363a00c8aac8efa
+  IMRE_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx
+  IMRE_VOICE_ONNX_SHA256: bcec8e6e5404baca0fcaf2895da4d02d414d3340b9f80bd94a2112b5c67061ae
+  IMRE_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx.json
+  IMRE_VOICE_JSON_SHA256: 76255f7f3e37ef4f8c10a3685ba1b6727647a002e902fcafa2a0e2ee233a05f1
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -213,6 +224,10 @@ jobs:
           fetch "$GOSIA_VOICE_JSON_URL" "pl_PL-gosia-medium.onnx.json" "$GOSIA_VOICE_JSON_SHA256"
           fetch "$DARKMAN_VOICE_ONNX_URL" "pl_PL-darkman-medium.onnx" "$DARKMAN_VOICE_ONNX_SHA256"
           fetch "$DARKMAN_VOICE_JSON_URL" "pl_PL-darkman-medium.onnx.json" "$DARKMAN_VOICE_JSON_SHA256"
+          fetch "$BERTA_VOICE_ONNX_URL" "hu_HU-berta-medium.onnx" "$BERTA_VOICE_ONNX_SHA256"
+          fetch "$BERTA_VOICE_JSON_URL" "hu_HU-berta-medium.onnx.json" "$BERTA_VOICE_JSON_SHA256"
+          fetch "$IMRE_VOICE_ONNX_URL" "hu_HU-imre-medium.onnx" "$IMRE_VOICE_ONNX_SHA256"
+          fetch "$IMRE_VOICE_JSON_URL" "hu_HU-imre-medium.onnx.json" "$IMRE_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -241,6 +256,9 @@ jobs:
           cp previews/uk_UA-ukrainian_tts-medium-tetiana-preview.wav dist/
           cp previews/pl_PL-gosia-medium-preview.wav dist/
           cp previews/pl_PL-darkman-medium-preview.wav dist/
+          cp previews/hu_HU-berta-medium-preview.wav dist/
+          cp previews/hu_HU-imre-medium-preview.wav dist/
+          cp previews/it_IT-paola-medium-calm-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -278,6 +296,7 @@ jobs:
               `uk_UA-ukrainian_tts-medium` (speakers mykyta and tetiana), with a preview clip per
               voice. See README.md for the licences and credits.
             - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
+            - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
             - `nl_NL-ronnie-medium-preview-v2.wav`, `en_US-kathleen-medium-preview-v2.wav`,
               `en_GB-vctk-medium-p274-preview-v2.wav`: the same sentence again with each voice's
               current sound settings (tempo; for Oliver also variation and the clarity filter).
@@ -346,6 +365,13 @@ jobs:
             dist/pl_PL-darkman-medium.onnx
             dist/pl_PL-darkman-medium.onnx.json
             dist/pl_PL-darkman-medium-preview.wav
+            dist/hu_HU-berta-medium.onnx
+            dist/hu_HU-berta-medium.onnx.json
+            dist/hu_HU-berta-medium-preview.wav
+            dist/hu_HU-imre-medium.onnx
+            dist/hu_HU-imre-medium.onnx.json
+            dist/hu_HU-imre-medium-preview.wav
+            dist/it_IT-paola-medium-calm-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
