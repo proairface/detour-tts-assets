@@ -111,6 +111,16 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   `hu_HU-imre-medium` (a man; dataset CC0, base `rdh`, CC0). Also not in `voice-catalog.json`.
 - `it_IT-paola-medium-calm-preview.wav`: Paola at the slower tempo Detour uses since 23 December 2026. The
   first clip stays published, because older builds check its SHA-256.
+- German voices, medium quality (Piper 1.5), picked by the owner by ear on 23 December 2026:
+  `de_DE-kerstin-medium` (a woman; dataset CC0, base `hifi_tts_92`, CC BY 4.0) and
+  `de_DE-thorsten-medium` (a man; dataset CC0, base `rdh`, CC0). Also not in `voice-catalog.json`.
+- French voices, medium quality (Piper 1.5), picked the same day, all on the base `hifi_tts_92` (CC BY 4.0):
+  `fr_FR-siwis-medium` (a woman; SIWIS French Speech Synthesis Database by Honnet, Lazaridis, Garner and
+  Yamagishi, University of Edinburgh DataShare 10283/2353, CC BY 4.0) and `fr_FR-upmc-medium` (Jessica and
+  Pierre; [upmc-jessica-data](https://github.com/marytts/upmc-jessica-data) and
+  [upmc-pierre-data](https://github.com/marytts/upmc-pierre-data), read by Jessica Durand and Pierre Chauvin
+  at Université Pierre et Marie Curie, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
+  Both files are published unchanged; the preview clips are made with them. Also not in `voice-catalog.json`.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
