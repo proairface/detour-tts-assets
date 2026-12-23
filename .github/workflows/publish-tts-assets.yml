@@ -143,6 +143,17 @@ env:
   UKRAINIAN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json
   UKRAINIAN_VOICE_JSON_SHA256: 4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55
 
+  # Polish, picked by the owner by ear (23 December 2026). Both CC0 per their MODEL_CARD; Gosia is
+  # finetuned from hifi_tts_92 (CC BY 4.0), Darkman from rdh (CC0).
+  GOSIA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx
+  GOSIA_VOICE_ONNX_SHA256: d322ded1f1daffeab41bbacd43d6f62ac83a4a5d4d63a297aa39f345f506b358
+  GOSIA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx.json
+  GOSIA_VOICE_JSON_SHA256: f0cc2f4f53d60274a79bf6ec9d8d17c02e188ae3c7cc170f6d308a97526c351b
+  DARKMAN_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx
+  DARKMAN_VOICE_ONNX_SHA256: cf757ee307e3a7c23d5d8f69934deab51683d01c1c6be376d3e13146020f1530
+  DARKMAN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/darkman/medium/pl_PL-darkman-medium.onnx.json
+  DARKMAN_VOICE_JSON_SHA256: 1208a7d257daba8d0a421e9f55ec8210db009d785cd4f7e0b0c9936b3168f1a0
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -198,6 +209,10 @@ jobs:
           fetch "$PAOLA_VOICE_JSON_URL" "it_IT-paola-medium.onnx.json" "$PAOLA_VOICE_JSON_SHA256"
           fetch "$UKRAINIAN_VOICE_ONNX_URL" "uk_UA-ukrainian_tts-medium.onnx" "$UKRAINIAN_VOICE_ONNX_SHA256"
           fetch "$UKRAINIAN_VOICE_JSON_URL" "uk_UA-ukrainian_tts-medium.onnx.json" "$UKRAINIAN_VOICE_JSON_SHA256"
+          fetch "$GOSIA_VOICE_ONNX_URL" "pl_PL-gosia-medium.onnx" "$GOSIA_VOICE_ONNX_SHA256"
+          fetch "$GOSIA_VOICE_JSON_URL" "pl_PL-gosia-medium.onnx.json" "$GOSIA_VOICE_JSON_SHA256"
+          fetch "$DARKMAN_VOICE_ONNX_URL" "pl_PL-darkman-medium.onnx" "$DARKMAN_VOICE_ONNX_SHA256"
+          fetch "$DARKMAN_VOICE_JSON_URL" "pl_PL-darkman-medium.onnx.json" "$DARKMAN_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -224,6 +239,8 @@ jobs:
           cp previews/it_IT-paola-medium-preview.wav dist/
           cp previews/uk_UA-ukrainian_tts-medium-mykyta-preview.wav dist/
           cp previews/uk_UA-ukrainian_tts-medium-tetiana-preview.wav dist/
+          cp previews/pl_PL-gosia-medium-preview.wav dist/
+          cp previews/pl_PL-darkman-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -260,6 +277,7 @@ jobs:
             - `es_ES-sharvard-medium` (a man and a woman), `it_IT-paola-medium` and
               `uk_UA-ukrainian_tts-medium` (speakers mykyta and tetiana), with a preview clip per
               voice. See README.md for the licences and credits.
+            - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
             - `nl_NL-ronnie-medium-preview-v2.wav`, `en_US-kathleen-medium-preview-v2.wav`,
               `en_GB-vctk-medium-p274-preview-v2.wav`: the same sentence again with each voice's
               current sound settings (tempo; for Oliver also variation and the clarity filter).
@@ -322,6 +340,12 @@ jobs:
             dist/it_IT-paola-medium-preview.wav
             dist/uk_UA-ukrainian_tts-medium-mykyta-preview.wav
             dist/uk_UA-ukrainian_tts-medium-tetiana-preview.wav
+            dist/pl_PL-gosia-medium.onnx
+            dist/pl_PL-gosia-medium.onnx.json
+            dist/pl_PL-gosia-medium-preview.wav
+            dist/pl_PL-darkman-medium.onnx
+            dist/pl_PL-darkman-medium.onnx.json
+            dist/pl_PL-darkman-medium-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
