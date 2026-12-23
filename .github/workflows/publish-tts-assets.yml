@@ -165,6 +165,26 @@ env:
   IMRE_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/hu/hu_HU/imre/medium/hu_HU-imre-medium.onnx.json
   IMRE_VOICE_JSON_SHA256: 76255f7f3e37ef4f8c10a3685ba1b6727647a002e902fcafa2a0e2ee233a05f1
 
+  # German and French, picked by the owner by ear (23 December 2026). Per their MODEL_CARD: Kerstin and
+  # Thorsten CC0, Siwis CC BY 4.0, UPMC (Jessica and Pierre) CC BY-SA 4.0. All but Thorsten (rdh, CC0)
+  # are finetuned from hifi_tts_92 (CC BY 4.0).
+  KERSTIN_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/kerstin/medium/de_DE-kerstin-medium.onnx
+  KERSTIN_VOICE_ONNX_SHA256: c56d70475fb99248a20e60dafbcd107475e60d7e01deec18ba65201d288d015d
+  KERSTIN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/kerstin/medium/de_DE-kerstin-medium.onnx.json
+  KERSTIN_VOICE_JSON_SHA256: cf620f4fa16400f7e49d16b08fda3979d50f12d245870c0657e3b2e7ebf05081
+  THORSTEN_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx
+  THORSTEN_VOICE_ONNX_SHA256: fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f
+  THORSTEN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json
+  THORSTEN_VOICE_JSON_SHA256: e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9
+  SIWIS_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx
+  SIWIS_VOICE_ONNX_SHA256: b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef
+  SIWIS_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json
+  SIWIS_VOICE_JSON_SHA256: 3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43
+  UPMC_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx
+  UPMC_VOICE_ONNX_SHA256: 5fb1f33170653efe62f5d209d7c89743c5402e24e6010cb0b66cd39ec836e315
+  UPMC_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx.json
+  UPMC_VOICE_JSON_SHA256: ee6df9a4ee72b042c0f8dc666bf3045c8a0c126c71b7bc5e45d2c61bcbdf8954
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -228,6 +248,14 @@ jobs:
           fetch "$BERTA_VOICE_JSON_URL" "hu_HU-berta-medium.onnx.json" "$BERTA_VOICE_JSON_SHA256"
           fetch "$IMRE_VOICE_ONNX_URL" "hu_HU-imre-medium.onnx" "$IMRE_VOICE_ONNX_SHA256"
           fetch "$IMRE_VOICE_JSON_URL" "hu_HU-imre-medium.onnx.json" "$IMRE_VOICE_JSON_SHA256"
+          fetch "$KERSTIN_VOICE_ONNX_URL" "de_DE-kerstin-medium.onnx" "$KERSTIN_VOICE_ONNX_SHA256"
+          fetch "$KERSTIN_VOICE_JSON_URL" "de_DE-kerstin-medium.onnx.json" "$KERSTIN_VOICE_JSON_SHA256"
+          fetch "$THORSTEN_VOICE_ONNX_URL" "de_DE-thorsten-medium.onnx" "$THORSTEN_VOICE_ONNX_SHA256"
+          fetch "$THORSTEN_VOICE_JSON_URL" "de_DE-thorsten-medium.onnx.json" "$THORSTEN_VOICE_JSON_SHA256"
+          fetch "$SIWIS_VOICE_ONNX_URL" "fr_FR-siwis-medium.onnx" "$SIWIS_VOICE_ONNX_SHA256"
+          fetch "$SIWIS_VOICE_JSON_URL" "fr_FR-siwis-medium.onnx.json" "$SIWIS_VOICE_JSON_SHA256"
+          fetch "$UPMC_VOICE_ONNX_URL" "fr_FR-upmc-medium.onnx" "$UPMC_VOICE_ONNX_SHA256"
+          fetch "$UPMC_VOICE_JSON_URL" "fr_FR-upmc-medium.onnx.json" "$UPMC_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -259,6 +287,11 @@ jobs:
           cp previews/hu_HU-berta-medium-preview.wav dist/
           cp previews/hu_HU-imre-medium-preview.wav dist/
           cp previews/it_IT-paola-medium-calm-preview.wav dist/
+          cp previews/de_DE-kerstin-medium-preview.wav dist/
+          cp previews/de_DE-thorsten-medium-preview.wav dist/
+          cp previews/fr_FR-siwis-medium-preview.wav dist/
+          cp previews/fr_FR-upmc-medium-jessica-preview.wav dist/
+          cp previews/fr_FR-upmc-medium-pierre-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -297,6 +330,9 @@ jobs:
               voice. See README.md for the licences and credits.
             - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
             - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
+            - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
+              and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
+              README.md for the licences and credits.
             - `nl_NL-ronnie-medium-preview-v2.wav`, `en_US-kathleen-medium-preview-v2.wav`,
               `en_GB-vctk-medium-p274-preview-v2.wav`: the same sentence again with each voice's
               current sound settings (tempo; for Oliver also variation and the clarity filter).
@@ -372,6 +408,19 @@ jobs:
             dist/hu_HU-imre-medium.onnx.json
             dist/hu_HU-imre-medium-preview.wav
             dist/it_IT-paola-medium-calm-preview.wav
+            dist/de_DE-kerstin-medium.onnx
+            dist/de_DE-kerstin-medium.onnx.json
+            dist/de_DE-thorsten-medium.onnx
+            dist/de_DE-thorsten-medium.onnx.json
+            dist/fr_FR-siwis-medium.onnx
+            dist/fr_FR-siwis-medium.onnx.json
+            dist/fr_FR-upmc-medium.onnx
+            dist/fr_FR-upmc-medium.onnx.json
+            dist/de_DE-kerstin-medium-preview.wav
+            dist/de_DE-thorsten-medium-preview.wav
+            dist/fr_FR-siwis-medium-preview.wav
+            dist/fr_FR-upmc-medium-jessica-preview.wav
+            dist/fr_FR-upmc-medium-pierre-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
