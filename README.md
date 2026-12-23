@@ -121,6 +121,9 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   [upmc-pierre-data](https://github.com/marytts/upmc-pierre-data), read by Jessica Durand and Pierre Chauvin
   at Université Pierre et Marie Curie, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
   Both files are published unchanged; the preview clips are made with them. Also not in `voice-catalog.json`.
+- `pt_BR-cadu-medium` (Brazilian Portuguese, a man; dataset CC0, base `rdh`, CC0) and `cs_CZ-jirka-medium`
+  (Czech, a man; dataset CC0, base `hifi_tts_92`, CC BY 4.0), medium quality (Piper 1.5), picked by the owner
+  by ear on 23 December 2026. Also not in `voice-catalog.json`.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay

@@ -185,6 +185,17 @@ env:
   UPMC_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx.json
   UPMC_VOICE_JSON_SHA256: ee6df9a4ee72b042c0f8dc666bf3045c8a0c126c71b7bc5e45d2c61bcbdf8954
 
+  # Brazilian Portuguese and Czech, picked by the owner by ear (23 December 2026). Per their MODEL_CARD
+  # both are CC0; Cadu is finetuned from rdh (CC0), Jirka from hifi_tts_92 (CC BY 4.0).
+  CADU_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx
+  CADU_VOICE_ONNX_SHA256: d5a662e3f606d5a49dd29ba9ce90c304ae45dd9543f8b0c773bcb0de282499de
+  CADU_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx.json
+  CADU_VOICE_JSON_SHA256: 28c27ae86debf5e304176c5be533bbb3a483e456f42272eeb7dbfede48dae741
+  JIRKA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx
+  JIRKA_VOICE_ONNX_SHA256: 9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9
+  JIRKA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/cs/cs_CZ/jirka/medium/cs_CZ-jirka-medium.onnx.json
+  JIRKA_VOICE_JSON_SHA256: 0f3e02a631b1c17b4d6bb2fda7f113d5d52788c6494884f4e376b4b6f50cea1e
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -256,6 +267,10 @@ jobs:
           fetch "$SIWIS_VOICE_JSON_URL" "fr_FR-siwis-medium.onnx.json" "$SIWIS_VOICE_JSON_SHA256"
           fetch "$UPMC_VOICE_ONNX_URL" "fr_FR-upmc-medium.onnx" "$UPMC_VOICE_ONNX_SHA256"
           fetch "$UPMC_VOICE_JSON_URL" "fr_FR-upmc-medium.onnx.json" "$UPMC_VOICE_JSON_SHA256"
+          fetch "$CADU_VOICE_ONNX_URL" "pt_BR-cadu-medium.onnx" "$CADU_VOICE_ONNX_SHA256"
+          fetch "$CADU_VOICE_JSON_URL" "pt_BR-cadu-medium.onnx.json" "$CADU_VOICE_JSON_SHA256"
+          fetch "$JIRKA_VOICE_ONNX_URL" "cs_CZ-jirka-medium.onnx" "$JIRKA_VOICE_ONNX_SHA256"
+          fetch "$JIRKA_VOICE_JSON_URL" "cs_CZ-jirka-medium.onnx.json" "$JIRKA_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -292,6 +307,8 @@ jobs:
           cp previews/fr_FR-siwis-medium-preview.wav dist/
           cp previews/fr_FR-upmc-medium-jessica-preview.wav dist/
           cp previews/fr_FR-upmc-medium-pierre-preview.wav dist/
+          cp previews/pt_BR-cadu-medium-preview.wav dist/
+          cp previews/cs_CZ-jirka-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -330,6 +347,7 @@ jobs:
               voice. See README.md for the licences and credits.
             - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
             - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
+            - `pt_BR-cadu-medium` and `cs_CZ-jirka-medium` (both men), each with a preview clip.
             - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
               and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
               README.md for the licences and credits.
@@ -421,6 +439,12 @@ jobs:
             dist/fr_FR-siwis-medium-preview.wav
             dist/fr_FR-upmc-medium-jessica-preview.wav
             dist/fr_FR-upmc-medium-pierre-preview.wav
+            dist/pt_BR-cadu-medium.onnx
+            dist/pt_BR-cadu-medium.onnx.json
+            dist/cs_CZ-jirka-medium.onnx
+            dist/cs_CZ-jirka-medium.onnx.json
+            dist/pt_BR-cadu-medium-preview.wav
+            dist/cs_CZ-jirka-medium-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
