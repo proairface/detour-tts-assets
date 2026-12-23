@@ -125,6 +125,24 @@ env:
   NORTHERN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx.json
   NORTHERN_VOICE_JSON_SHA256: 0159d481609238e47e31114496d004b86d7b49d1f95a81adfb6e5ff758d99013
 
+  # Spanish, Italian and Ukrainian, picked by the owner by ear (23 December 2026). Licences per
+  # each MODEL_CARD: Sharvard (one file, a man and a woman) CC BY 3.0, University of Edinburgh
+  # DataShare 10283/574, and Paola CC0, both finetuned from hifi_tts_92 (CC BY 4.0);
+  # ukrainian_tts (speakers mykyta and tetiana) CC0, trained from scratch. Model checksums match
+  # Hugging Face's own LFS oids.
+  SHARVARD_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+  SHARVARD_VOICE_ONNX_SHA256: 234dc4cf0fdb53ccb76b9b2c4d7ef1330364762674c1b78c1b62d8608c528a54
+  SHARVARD_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+  SHARVARD_VOICE_JSON_SHA256: c3d92a576c2fb5ac5120c9feeb6dd09e6577a564e20c75b91981ee1ceb441a90
+  PAOLA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx
+  PAOLA_VOICE_ONNX_SHA256: f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20
+  PAOLA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/it_IT-paola-medium.onnx.json
+  PAOLA_VOICE_JSON_SHA256: 10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa
+  UKRAINIAN_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx
+  UKRAINIAN_VOICE_ONNX_SHA256: 7920419ac5f6fd8b6450520f24b52ed5a319cb53dd018fbcd71c9e079cbac84f
+  UKRAINIAN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json
+  UKRAINIAN_VOICE_JSON_SHA256: 4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -174,6 +192,12 @@ jobs:
           fetch "$ARU_VOICE_JSON_URL" "en_GB-aru-medium.onnx.json" "$ARU_VOICE_JSON_SHA256"
           fetch "$NORTHERN_VOICE_ONNX_URL" "en_GB-northern_english_male-medium.onnx" "$NORTHERN_VOICE_ONNX_SHA256"
           fetch "$NORTHERN_VOICE_JSON_URL" "en_GB-northern_english_male-medium.onnx.json" "$NORTHERN_VOICE_JSON_SHA256"
+          fetch "$SHARVARD_VOICE_ONNX_URL" "es_ES-sharvard-medium.onnx" "$SHARVARD_VOICE_ONNX_SHA256"
+          fetch "$SHARVARD_VOICE_JSON_URL" "es_ES-sharvard-medium.onnx.json" "$SHARVARD_VOICE_JSON_SHA256"
+          fetch "$PAOLA_VOICE_ONNX_URL" "it_IT-paola-medium.onnx" "$PAOLA_VOICE_ONNX_SHA256"
+          fetch "$PAOLA_VOICE_JSON_URL" "it_IT-paola-medium.onnx.json" "$PAOLA_VOICE_JSON_SHA256"
+          fetch "$UKRAINIAN_VOICE_ONNX_URL" "uk_UA-ukrainian_tts-medium.onnx" "$UKRAINIAN_VOICE_ONNX_SHA256"
+          fetch "$UKRAINIAN_VOICE_JSON_URL" "uk_UA-ukrainian_tts-medium.onnx.json" "$UKRAINIAN_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -195,6 +219,11 @@ jobs:
           cp previews/nl_NL-ronnie-medium-preview-v2.wav dist/
           cp previews/en_US-kathleen-medium-preview-v2.wav dist/
           cp previews/en_GB-vctk-medium-p274-preview-v2.wav dist/
+          cp previews/es_ES-sharvard-medium-f-preview.wav dist/
+          cp previews/es_ES-sharvard-medium-m-preview.wav dist/
+          cp previews/it_IT-paola-medium-preview.wav dist/
+          cp previews/uk_UA-ukrainian_tts-medium-mykyta-preview.wav dist/
+          cp previews/uk_UA-ukrainian_tts-medium-tetiana-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -228,6 +257,9 @@ jobs:
               `en_GB-cori-medium`, `en_GB-vctk-medium` (speakers p274, p247),
               `en_GB-aru-medium` (speaker 06) and `en_GB-northern_english_male-medium`, each with
               a preview clip. See README.md for the licences and credits.
+            - `es_ES-sharvard-medium` (a man and a woman), `it_IT-paola-medium` and
+              `uk_UA-ukrainian_tts-medium` (speakers mykyta and tetiana), with a preview clip per
+              voice. See README.md for the licences and credits.
             - `nl_NL-ronnie-medium-preview-v2.wav`, `en_US-kathleen-medium-preview-v2.wav`,
               `en_GB-vctk-medium-p274-preview-v2.wav`: the same sentence again with each voice's
               current sound settings (tempo; for Oliver also variation and the clarity filter).
@@ -279,6 +311,17 @@ jobs:
             dist/nl_BE-flemishguy-medium.onnx
             dist/nl_BE-flemishguy-medium.onnx.json
             dist/nl_BE-flemishguy-medium-preview.wav
+            dist/es_ES-sharvard-medium.onnx
+            dist/es_ES-sharvard-medium.onnx.json
+            dist/it_IT-paola-medium.onnx
+            dist/it_IT-paola-medium.onnx.json
+            dist/uk_UA-ukrainian_tts-medium.onnx
+            dist/uk_UA-ukrainian_tts-medium.onnx.json
+            dist/es_ES-sharvard-medium-f-preview.wav
+            dist/es_ES-sharvard-medium-m-preview.wav
+            dist/it_IT-paola-medium-preview.wav
+            dist/uk_UA-ukrainian_tts-medium-mykyta-preview.wav
+            dist/uk_UA-ukrainian_tts-medium-tetiana-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
