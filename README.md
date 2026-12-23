@@ -126,6 +126,9 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   by ear on 23 December 2026. Also not in `voice-catalog.json`.
 - `ro_RO-mihai-medium` (Romanian, a man; dataset CC0, base `rdh`, CC0), medium quality (Piper 1.5), picked by
   the owner by ear on 23 December 2026. Also not in `voice-catalog.json`.
+- `sv_SE-nst-medium` (Swedish, a man; CC0, trained from scratch by KBLab) and `sv_SE-alma-medium` (Swedish, a
+  woman; CC BY 4.0, trained on the NST Swedish TTS dataset), medium quality, picked by the owner by ear on
+  23 December 2026. Also not in `voice-catalog.json`: they need Detour's Swedish reader and its pauses.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
