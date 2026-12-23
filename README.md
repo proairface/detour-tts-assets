@@ -103,6 +103,9 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
     trained from scratch.
 
   Not in `voice-catalog.json`: older Detour builds have no reader for these languages.
+- Polish voices, medium quality (Piper 1.5), picked by the owner by ear on 23 December 2026:
+  `pl_PL-gosia-medium` (a woman; dataset CC0, base `hifi_tts_92`, CC BY 4.0) and
+  `pl_PL-darkman-medium` (a man; dataset CC0, base `rdh`, CC0). Also not in `voice-catalog.json`.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
