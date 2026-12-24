@@ -203,6 +203,23 @@ env:
   MIHAI_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/ro/ro_RO/mihai/medium/ro_RO-mihai-medium.onnx.json
   MIHAI_VOICE_JSON_SHA256: 676076b40563fd494fca394265b0a90f9a984f2949b89ed3c83447917b3e8f3a
 
+  # Swedish, picked by the owner by ear (23 December 2026). Per their MODEL_CARDs: nst is CC0, trained from
+  # scratch by KBLab; alma is CC BY 4.0, trained on the NST Swedish TTS dataset.
+  NST_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx
+  NST_VOICE_ONNX_SHA256: df011f56825a59dd1efc080c38a65a1ef70407e60f63050e9246f43a3d7e471e
+  NST_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/nst/medium/sv_SE-nst-medium.onnx.json
+  NST_VOICE_JSON_SHA256: d45dd74cbb4eca58694bf04a97e243044092476f28a55ae26424f0653086980a
+  ALMA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/alma/medium/sv_SE-alma-medium.onnx
+  ALMA_VOICE_ONNX_SHA256: f75455eb6afeb1db9e2905d5bd7e4115afcd3710e0d399b6a40981766d32fedc
+  ALMA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/alma/medium/sv_SE-alma-medium.onnx.json
+  ALMA_VOICE_JSON_SHA256: 6924380892f769afa92fc6b28ff91d558690d7fb4e3ef8cbf821cefadc8f38fe
+
+  # Bulgarian, picked by the owner by ear (24 December 2026). Per its MODEL_CARD it is CC0.
+  DIMITAR_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx
+  DIMITAR_VOICE_ONNX_SHA256: 2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3
+  DIMITAR_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx.json
+  DIMITAR_VOICE_JSON_SHA256: 5e604812cfc68864643ae2b76bdfaea24142afb21f1830f099f2362a3280d514
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -280,6 +297,12 @@ jobs:
           fetch "$JIRKA_VOICE_JSON_URL" "cs_CZ-jirka-medium.onnx.json" "$JIRKA_VOICE_JSON_SHA256"
           fetch "$MIHAI_VOICE_ONNX_URL" "ro_RO-mihai-medium.onnx" "$MIHAI_VOICE_ONNX_SHA256"
           fetch "$MIHAI_VOICE_JSON_URL" "ro_RO-mihai-medium.onnx.json" "$MIHAI_VOICE_JSON_SHA256"
+          fetch "$NST_VOICE_ONNX_URL" "sv_SE-nst-medium.onnx" "$NST_VOICE_ONNX_SHA256"
+          fetch "$NST_VOICE_JSON_URL" "sv_SE-nst-medium.onnx.json" "$NST_VOICE_JSON_SHA256"
+          fetch "$ALMA_VOICE_ONNX_URL" "sv_SE-alma-medium.onnx" "$ALMA_VOICE_ONNX_SHA256"
+          fetch "$ALMA_VOICE_JSON_URL" "sv_SE-alma-medium.onnx.json" "$ALMA_VOICE_JSON_SHA256"
+          fetch "$DIMITAR_VOICE_ONNX_URL" "bg_BG-dimitar-medium.onnx" "$DIMITAR_VOICE_ONNX_SHA256"
+          fetch "$DIMITAR_VOICE_JSON_URL" "bg_BG-dimitar-medium.onnx.json" "$DIMITAR_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -319,6 +342,9 @@ jobs:
           cp previews/pt_BR-cadu-medium-preview.wav dist/
           cp previews/cs_CZ-jirka-medium-preview.wav dist/
           cp previews/ro_RO-mihai-medium-preview.wav dist/
+          cp previews/sv_SE-nst-medium-preview.wav dist/
+          cp previews/sv_SE-alma-medium-preview.wav dist/
+          cp previews/bg_BG-dimitar-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -359,6 +385,8 @@ jobs:
             - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
             - `pt_BR-cadu-medium` and `cs_CZ-jirka-medium` (both men), each with a preview clip.
             - `ro_RO-mihai-medium` (a man), with a preview clip.
+            - `sv_SE-nst-medium` (a man) and `sv_SE-alma-medium` (a woman), each with a preview clip.
+            - `bg_BG-dimitar-medium` (a man), with a preview clip.
             - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
               and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
               README.md for the licences and credits.
@@ -459,6 +487,15 @@ jobs:
             dist/ro_RO-mihai-medium.onnx
             dist/ro_RO-mihai-medium.onnx.json
             dist/ro_RO-mihai-medium-preview.wav
+            dist/sv_SE-nst-medium.onnx
+            dist/sv_SE-nst-medium.onnx.json
+            dist/sv_SE-nst-medium-preview.wav
+            dist/sv_SE-alma-medium.onnx
+            dist/sv_SE-alma-medium.onnx.json
+            dist/sv_SE-alma-medium-preview.wav
+            dist/bg_BG-dimitar-medium.onnx
+            dist/bg_BG-dimitar-medium.onnx.json
+            dist/bg_BG-dimitar-medium-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
