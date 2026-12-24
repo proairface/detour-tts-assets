@@ -378,7 +378,7 @@ jobs:
           echo "$SUPERTONIC_BIN_SHA256  dist/supertonic-3-int8.bin" | sha256sum -c -
           echo "$SUPERTONIC_JSON_SHA256  dist/supertonic-3-int8.json" | sha256sum -c -
           cp supertonic/LICENSE.txt dist/supertonic-3-LICENSE.txt
-          cp previews/supertonic-3-it-marco-preview.wav dist/
+          cp previews/supertonic-3-it-marco-preview.wav previews/supertonic-3-it-marco-preview-v2.wav dist/
 
       - name: Write a checksums manifest for the release page
         run: |
@@ -540,6 +540,7 @@ jobs:
             dist/supertonic-3-int8.json
             dist/supertonic-3-LICENSE.txt
             dist/supertonic-3-it-marco-preview.wav
+            dist/supertonic-3-it-marco-preview-v2.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
