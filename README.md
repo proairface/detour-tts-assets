@@ -131,6 +131,9 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   23 December 2026. Also not in `voice-catalog.json`: they need Detour's Swedish reader and its pauses.
 - `bg_BG-dimitar-medium` (Bulgarian, a man; CC0), medium quality (Piper 1.5), picked by the owner by ear on
   24 December 2026. Also not in `voice-catalog.json`.
+- `sk_SK-slovakspeech-medium` (Slovak, a woman; CC BY-SA 4.0, by neurlang, trained on their SlovakSpeechFemale
+  dataset), picked by the owner by ear on 24 December 2026. Also not in `voice-catalog.json`: she was trained with
+  goruut's phonemes, which only a Detour with that conversion can send.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay

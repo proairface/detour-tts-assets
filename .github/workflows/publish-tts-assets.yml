@@ -220,6 +220,13 @@ env:
   DIMITAR_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx.json
   DIMITAR_VOICE_JSON_SHA256: 5e604812cfc68864643ae2b76bdfaea24142afb21f1830f099f2362a3280d514
 
+  # Slovak, picked by the owner by ear (24 December 2026). By neurlang, CC BY-SA 4.0 (model and dataset),
+  # pinned by commit because the files live in their own repository, not in piper-voices.
+  SLOVAKSPEECH_VOICE_ONNX_URL: https://huggingface.co/neurlang/piper-onnx-slovakspeech-female-slovak/resolve/348992b0c2e70b696b5ef05354bac69e9f284bc5/piper-onnx-slovakspeech-female-slovak.onnx
+  SLOVAKSPEECH_VOICE_ONNX_SHA256: cb4f034429a0fecbaffdc52bc387258f6e97210fc8bf630809d6330281ba2bcf
+  SLOVAKSPEECH_VOICE_JSON_URL: https://huggingface.co/neurlang/piper-onnx-slovakspeech-female-slovak/resolve/348992b0c2e70b696b5ef05354bac69e9f284bc5/piper-onnx-slovakspeech-female-slovak.onnx.json
+  SLOVAKSPEECH_VOICE_JSON_SHA256: 78f73885c9aa2a530c2b0f6510f5e34f0a3be927a17bd4f5c0a18d925585e292
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -303,6 +310,8 @@ jobs:
           fetch "$ALMA_VOICE_JSON_URL" "sv_SE-alma-medium.onnx.json" "$ALMA_VOICE_JSON_SHA256"
           fetch "$DIMITAR_VOICE_ONNX_URL" "bg_BG-dimitar-medium.onnx" "$DIMITAR_VOICE_ONNX_SHA256"
           fetch "$DIMITAR_VOICE_JSON_URL" "bg_BG-dimitar-medium.onnx.json" "$DIMITAR_VOICE_JSON_SHA256"
+          fetch "$SLOVAKSPEECH_VOICE_ONNX_URL" "sk_SK-slovakspeech-medium.onnx" "$SLOVAKSPEECH_VOICE_ONNX_SHA256"
+          fetch "$SLOVAKSPEECH_VOICE_JSON_URL" "sk_SK-slovakspeech-medium.onnx.json" "$SLOVAKSPEECH_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -345,6 +354,7 @@ jobs:
           cp previews/sv_SE-nst-medium-preview.wav dist/
           cp previews/sv_SE-alma-medium-preview.wav dist/
           cp previews/bg_BG-dimitar-medium-preview.wav dist/
+          cp previews/sk_SK-slovakspeech-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -387,6 +397,7 @@ jobs:
             - `ro_RO-mihai-medium` (a man), with a preview clip.
             - `sv_SE-nst-medium` (a man) and `sv_SE-alma-medium` (a woman), each with a preview clip.
             - `bg_BG-dimitar-medium` (a man), with a preview clip.
+            - `sk_SK-slovakspeech-medium` (a woman, CC BY-SA 4.0), with a preview clip.
             - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
               and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
               README.md for the licences and credits.
@@ -496,6 +507,9 @@ jobs:
             dist/bg_BG-dimitar-medium.onnx
             dist/bg_BG-dimitar-medium.onnx.json
             dist/bg_BG-dimitar-medium-preview.wav
+            dist/sk_SK-slovakspeech-medium.onnx
+            dist/sk_SK-slovakspeech-medium.onnx.json
+            dist/sk_SK-slovakspeech-medium-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
