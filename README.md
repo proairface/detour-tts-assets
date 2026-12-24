@@ -134,6 +134,14 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
 - `sk_SK-slovakspeech-medium` (Slovak, a woman; CC BY-SA 4.0, by neurlang, trained on their SlovakSpeechFemale
   dataset), picked by the owner by ear on 24 December 2026. Also not in `voice-catalog.json`: she was trained with
   goruut's phonemes, which only a Detour with that conversion can send.
+- `supertonic-3-int8.bin` / `.json` (Supertonic 3 by [Supertone](https://huggingface.co/Supertone/supertonic-3),
+  one model for 31 languages and ten voices), picked by the owner by ear on 24 December 2026. Detour offers
+  its voice M4 as Marco (Italian). **Changed, not mirrored:** `supertonic/pack.py` rounds the weights to 8 bits
+  (398 MB becomes 102) and joins the networks into one file. Licensed **BigScience Open RAIL-M**
+  (`supertonic/LICENSE.txt`, published next to it as `supertonic-3-LICENSE.txt`): free to use and share, also
+  commercially, but the use restrictions in its Attachment A bind everyone who downloads or uses it, and the
+  licence has to travel along. The speech is made by a computer. Not in `voice-catalog.json`: an older build
+  cannot read it.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
