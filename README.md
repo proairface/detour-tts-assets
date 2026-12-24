@@ -141,7 +141,8 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
   (`supertonic/LICENSE.txt`, published next to it as `supertonic-3-LICENSE.txt`): free to use and share, also
   commercially, but the use restrictions in its Attachment A bind everyone who downloads or uses it, and the
   licence has to travel along. The speech is made by a computer. Not in `voice-catalog.json`: an older build
-  cannot read it.
+  cannot read it. The `-v2` preview is made with 5 steps instead of 8, as Detour speaks since 24 December 2026,
+  because 8 was too slow on a phone; older builds still use the first one.
 - **Ryan is retired** (1 December 2026): its training dataset is CC BY-NC-SA (non-commercial),
   and with clean English voices available the owner chose to drop it. It is out of
   `voice-catalog.json`; current Detour builds refuse it and delete it from a phone. Its files stay
