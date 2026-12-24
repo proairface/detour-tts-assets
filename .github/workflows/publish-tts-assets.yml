@@ -214,6 +214,12 @@ env:
   ALMA_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/alma/medium/sv_SE-alma-medium.onnx.json
   ALMA_VOICE_JSON_SHA256: 6924380892f769afa92fc6b28ff91d558690d7fb4e3ef8cbf821cefadc8f38fe
 
+  # Bulgarian, picked by the owner by ear (24 December 2026). Per its MODEL_CARD it is CC0.
+  DIMITAR_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx
+  DIMITAR_VOICE_ONNX_SHA256: 2305bc55def71c799fbfc866d15415f57a3465097b7bf9be41a14a26574ad6f3
+  DIMITAR_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium.onnx.json
+  DIMITAR_VOICE_JSON_SHA256: 5e604812cfc68864643ae2b76bdfaea24142afb21f1830f099f2362a3280d514
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -295,6 +301,8 @@ jobs:
           fetch "$NST_VOICE_JSON_URL" "sv_SE-nst-medium.onnx.json" "$NST_VOICE_JSON_SHA256"
           fetch "$ALMA_VOICE_ONNX_URL" "sv_SE-alma-medium.onnx" "$ALMA_VOICE_ONNX_SHA256"
           fetch "$ALMA_VOICE_JSON_URL" "sv_SE-alma-medium.onnx.json" "$ALMA_VOICE_JSON_SHA256"
+          fetch "$DIMITAR_VOICE_ONNX_URL" "bg_BG-dimitar-medium.onnx" "$DIMITAR_VOICE_ONNX_SHA256"
+          fetch "$DIMITAR_VOICE_JSON_URL" "bg_BG-dimitar-medium.onnx.json" "$DIMITAR_VOICE_JSON_SHA256"
           # Not fetched/verified against a URL — generated and committed directly, see the
           # workflow header comment.
           cp previews/nl_NL-pim-medium-preview.wav dist/
@@ -336,6 +344,7 @@ jobs:
           cp previews/ro_RO-mihai-medium-preview.wav dist/
           cp previews/sv_SE-nst-medium-preview.wav dist/
           cp previews/sv_SE-alma-medium-preview.wav dist/
+          cp previews/bg_BG-dimitar-medium-preview.wav dist/
           ls -la dist/
 
       - name: Write a checksums manifest for the release page
@@ -377,6 +386,7 @@ jobs:
             - `pt_BR-cadu-medium` and `cs_CZ-jirka-medium` (both men), each with a preview clip.
             - `ro_RO-mihai-medium` (a man), with a preview clip.
             - `sv_SE-nst-medium` (a man) and `sv_SE-alma-medium` (a woman), each with a preview clip.
+            - `bg_BG-dimitar-medium` (a man), with a preview clip.
             - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
               and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
               README.md for the licences and credits.
@@ -483,6 +493,9 @@ jobs:
             dist/sv_SE-alma-medium.onnx
             dist/sv_SE-alma-medium.onnx.json
             dist/sv_SE-alma-medium-preview.wav
+            dist/bg_BG-dimitar-medium.onnx
+            dist/bg_BG-dimitar-medium.onnx.json
+            dist/bg_BG-dimitar-medium-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
