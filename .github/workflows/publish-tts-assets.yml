@@ -227,6 +227,13 @@ env:
   SLOVAKSPEECH_VOICE_JSON_URL: https://huggingface.co/neurlang/piper-onnx-slovakspeech-female-slovak/resolve/348992b0c2e70b696b5ef05354bac69e9f284bc5/piper-onnx-slovakspeech-female-slovak.onnx.json
   SLOVAKSPEECH_VOICE_JSON_SHA256: 78f73885c9aa2a530c2b0f6510f5e34f0a3be927a17bd4f5c0a18d925585e292
 
+  # Supertonic 3 by Supertone (BigScience Open RAIL-M), the owner's choice of 24 December 2026. The one
+  # voice here that is changed and not mirrored: supertonic/pack.py rounds the weights to 8 bits and joins
+  # the files. Both the makers' files (supertonic/SOURCES.sha256) and the result are pinned.
+  SUPERTONIC_URL: https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323
+  SUPERTONIC_BIN_SHA256: 4c24b6307491a78e9c03f7bb70a7c4c0de02d71b16ac2bcd0843daa5df9391a2
+  SUPERTONIC_JSON_SHA256: 669fe638e39511de6d639479ef0130f53997dad102a8056fce2afe91cf461691
+
 jobs:
   fetch-verify-publish:
     runs-on: ubuntu-latest
@@ -357,6 +364,22 @@ jobs:
           cp previews/sk_SK-slovakspeech-medium-preview.wav dist/
           ls -la dist/
 
+      - name: Make the smaller Supertonic 3
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/supertonic/onnx" "$RUNNER_TEMP/supertonic/voice_styles"
+          while read -r _ file; do
+            curl -fsSL --retry 5 --retry-delay 5 -o "$RUNNER_TEMP/supertonic/$file" "$SUPERTONIC_URL/$file"
+          done < supertonic/SOURCES.sha256
+          (cd "$RUNNER_TEMP/supertonic" && sha256sum -c "$GITHUB_WORKSPACE/supertonic/SOURCES.sha256")
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet onnx==1.24.0 numpy==2.5.3 protobuf==7.36.1
+          "$RUNNER_TEMP/venv/bin/python" supertonic/pack.py "$RUNNER_TEMP/supertonic" dist
+          echo "$SUPERTONIC_BIN_SHA256  dist/supertonic-3-int8.bin" | sha256sum -c -
+          echo "$SUPERTONIC_JSON_SHA256  dist/supertonic-3-int8.json" | sha256sum -c -
+          cp supertonic/LICENSE.txt dist/supertonic-3-LICENSE.txt
+          cp previews/supertonic-3-it-marco-preview.wav dist/
+
       - name: Write a checksums manifest for the release page
         run: |
           cd dist
@@ -398,6 +421,9 @@ jobs:
             - `sv_SE-nst-medium` (a man) and `sv_SE-alma-medium` (a woman), each with a preview clip.
             - `bg_BG-dimitar-medium` (a man), with a preview clip.
             - `sk_SK-slovakspeech-medium` (a woman, CC BY-SA 4.0), with a preview clip.
+            - `supertonic-3-int8.bin` / `.json`: Supertonic 3 by Supertone, CHANGED: weights rounded to 8 bits and
+              the files joined. Licensed BigScience Open RAIL-M (`supertonic-3-LICENSE.txt`), whose use restrictions
+              (Attachment A) apply to everyone who downloads or uses it. The speech is made by a computer.
             - `de_DE-kerstin-medium` (a woman), `de_DE-thorsten-medium` (a man), `fr_FR-siwis-medium` (a woman)
               and `fr_FR-upmc-medium` (speakers jessica and pierre), with a preview clip per voice. See
               README.md for the licences and credits.
@@ -510,6 +536,10 @@ jobs:
             dist/sk_SK-slovakspeech-medium.onnx
             dist/sk_SK-slovakspeech-medium.onnx.json
             dist/sk_SK-slovakspeech-medium-preview.wav
+            dist/supertonic-3-int8.bin
+            dist/supertonic-3-int8.json
+            dist/supertonic-3-LICENSE.txt
+            dist/supertonic-3-it-marco-preview.wav
             dist/en_US-kathleen-medium.onnx
             dist/en_US-kathleen-medium.onnx.json
             dist/en_GB-alba-medium.onnx
