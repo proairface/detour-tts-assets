@@ -1,4 +1,4 @@
-"""make_notebook.py <commit>: writes listening-test.ipynb and lessons-fi.ipynb, which fetch these scripts at exactly that commit."""
+"""make_notebook.py <commit>: writes listening-test.ipynb, lessons-fi.ipynb and training-fi.ipynb, which fetch these scripts at exactly that commit."""
 import json, os, sys
 commit = sys.argv[1]
 assert len(commit) == 40
@@ -77,6 +77,62 @@ else:
     for i in range(parts):
         print("----", open("%s/log-%d.txt" % (CHECK, i)).read()[-1500:], sep=chr(10))
     print("Er ging iets mis: stuur een schermafbeelding van deze tekst")'''
+train_setup = setup[:setup.index("print(\"Installeren...\"")] + '''print("Installeren...", keep, flush=True)
+subprocess.run([sys.executable, "-m", "pip", "--python", PY, "install", "-q", "piper-tts==1.9.2", "lightning>=2,<3", "tensorboard<3", "tensorboardX<3", "jsonargparse[signatures]>=4.27.7",
+                "onnx<2", "pysilero-vad>=2.1,<3", "librosa<1", "numba", "soundfile", "huggingface_hub", *keep], check=True)
+print("Startmodel ophalen...", flush=True)
+subprocess.run([PY, "-c", "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('rhasspy/piper-checkpoints', 'nl/nl_BE/rdh/medium/epoch=2999-step=690000.ckpt', repo_type='dataset'), '/tmp/start.ckpt')"], check=True)
+print("Stap 1 is klaar", flush=True)'''
+training = '''# Stap 2: de lessen zoeken, en trainen tot het klaar is of de tijd om is
+import glob, shutil, zipfile
+WORK, LANGUAGE, NAME, EPOCHS, HOURS = "/kaggle/working", "fi", "fi_FI-detour-man", 1000, 10.5
+LESSONS = "/tmp/lessen"
+os.makedirs(LESSONS, exist_ok=True)
+for z in glob.glob("/kaggle/input/**/detour-lessen-*.zip", recursive=True):
+    if "controle" not in z:
+        with zipfile.ZipFile(z) as f:
+            for n in f.namelist():
+                if n.endswith(".flac"):
+                    open(LESSONS + "/" + os.path.basename(n), "wb").write(f.read(n))
+for f in glob.glob("/kaggle/input/**/wav/*.flac", recursive=True):
+    shutil.copy(f, LESSONS)
+found = len(os.listdir(LESSONS))
+print(found, "lessen gevonden")
+assert found > 1000, "De lessen ontbreken: kies Add Input, dan Notebook, en voeg het notebook met de Finse lessen toe."
+OUT = WORK + "/training"
+os.makedirs(OUT, exist_ok=True)
+earlier = sorted(glob.glob("/kaggle/input/**/training/last.ckpt", recursive=True), key=os.path.getmtime)
+if earlier:
+    old = os.path.dirname(earlier[-1])
+    shutil.copy(earlier[-1], OUT)
+    if os.path.isdir(old + "/proef"):
+        shutil.copytree(old + "/proef", OUT + "/proef", dirs_exist_ok=True)
+    print("Ik ga verder met de vorige training", flush=True)
+log = open(OUT + "/training.txt", "a")
+job = subprocess.Popen([PY, CODE + "/train.py", LESSONS, LANGUAGE, OUT, "/tmp/start.ckpt", str(EPOCHS), str(HOURS)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+for line in job.stdout:
+    log.write(line)
+    log.flush()
+    if line.startswith(("RONDE", "KLAAR", "TIJD")) or "lessen" in line[:20]:
+        print(line, end="", flush=True)
+ok = job.wait() == 0
+log.close()
+if ok:
+    ok = subprocess.run([PY, CODE + "/export.py", OUT, LANGUAGE, NAME]).returncode == 0
+PROOF = "/tmp/proef"
+os.makedirs(PROOF, exist_ok=True)
+for f in ("training.txt", "config.json"):
+    if os.path.exists(OUT + "/" + f):
+        shutil.copy(OUT + "/" + f, PROOF)
+for d in ("proef", "log"):
+    if os.path.isdir(OUT + "/" + d):
+        shutil.copytree(OUT + "/" + d, PROOF + "/" + d, dirs_exist_ok=True)
+shutil.make_archive(WORK + "/detour-fins-proef", "zip", PROOF)
+if ok:
+    print("Alles gelukt")
+else:
+    print(open(OUT + "/training.txt").read()[-2500:])
+    print("Er ging iets mis: stuur een schermafbeelding van deze tekst")'''
 def cell(kind, text):
     c = {"cell_type": kind, "metadata": {}, "source": text.splitlines(True)}
     return dict(c, execution_count=None, outputs=[]) if kind == "code" else c
@@ -84,7 +140,7 @@ lesson_setup = setup.replace('"voxcpm==2.0.3", *keep]', '"voxcpm==2.0.3", "libro
 lesson_setup = lesson_setup.replace('print("Model ophalen...", flush=True)', 'subprocess.run([sys.executable, "-m", "pip", "--python", PY, "install", "-q", "--no-deps", "resemblyzer==0.1.4"], check=True)\nprint("Modellen ophalen...", flush=True)')
 lesson_setup = lesson_setup.replace("d('openbmb/VoxCPM2')", "d('openbmb/VoxCPM2'); d('openai/whisper-large-v3-turbo', allow_patterns=['*.json', '*.txt', 'model.safetensors'])").replace("ongeveer 5 GB", "ongeveer 7 GB")
 assert "resemblyzer" in lesson_setup and "whisper" in lesson_setup and "librosa" in lesson_setup
-for code in (setup, run, lesson_setup, lessons):
+for code in (setup, run, lesson_setup, lessons, train_setup, training):
     compile(code, "cell", "exec")
 def write(name, intro, *codes):
     notebook = {"cells": [cell("markdown", intro)] + [cell("code", c) for c in codes],
@@ -95,3 +151,5 @@ def write(name, intro, *codes):
 write("listening-test.ipynb", "# Detour-TTS: stemproef 4\nKies **Save Version**, dan **Save & Run All**, en download daarna `detour-stemproef-4.zip` bij **Output**.", setup, run)
 write("lessons-fi.ipynb", "# Detour-TTS: Finse lessen\nHet grote model spreekt de zinnen in waar onze eigen Finse stem van leert. Kies **Save Version**, dan **Save & Run All**. "
       "Download daarna `detour-lessen-fi-man-1-controle.zip` bij **Output** (het kleine bestand). Gooi dit notebook niet weg: de training gebruikt de rest.", lesson_setup, lessons)
+write("training-fi.ipynb", "# Detour-TTS: de Finse stem trainen\nVoeg eerst het notebook met de Finse lessen toe: **Add Input**, dan **Notebook**. Kies daarna **Save Version**, dan **Save & Run All**. "
+      "Download daarna `detour-fins-proef.zip` bij **Output**. Om verder te trainen voeg je ook de uitkomst van dit notebook zelf toe als input, en draai je het nog een keer.", train_setup, training)

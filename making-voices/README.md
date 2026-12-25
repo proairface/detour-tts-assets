@@ -3,7 +3,7 @@
 For ten languages there is no small voice that sounds good and has a free licence: Finnish, Norwegian, Danish, Greek,
 Turkish, Indonesian, Vietnamese, Hindi, Japanese and Arabic. So we make them: a large model,
 [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0), speaks the sentences, and a small Piper voice will
-learn from it. Finnish goes first; the training itself is not here yet.
+learn from it. Finnish goes first.
 
 **Every voice here is made by a computer.** The voices in `references/` were invented by VoxCPM2 from a description
 ("a calm, friendly woman"), not copied from a person.
@@ -16,11 +16,17 @@ learn from it. Finnish goes first; the training itself is not here yet.
 | `sound.py` | The measuring and the cleaning |
 | `pick_sentences.py`, `training/fi.json` | The sentences the Finnish voice learns from: 2,300 from [Tatoeba](https://tatoeba.org) and 239 of our own |
 | `teach.py` | Lets one voice speak all those sentences and examines every take: the words, an echo, the tempo, the speaker, the pitch. A bad take is made again |
-| `make_notebook.py`, `listening-test.ipynb`, `lessons-fi.ipynb` | `speak.py` and `teach.py` as notebooks for a free GPU |
+| `phonemes.mjs` | Turns the sentences into sounds with [KotlinG2P](https://github.com/proairface/KotlinG2P), the reader the app uses. Run it after `pick_sentences.py` |
+| `train.py` | Teaches a small Piper voice those lessons, on every GPU there is, in parts when it takes long |
+| `export.py` | Turns the result into the file an app reads, and lets that file speak |
+| `make_notebook.py`, `listening-test.ipynb`, `lessons-fi.ipynb`, `training-fi.ipynb` | The same as notebooks for a free GPU |
 
 **Licence of the sentences:** the ones with an id that starts with `t` come from Tatoeba, [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
 The number is the sentence's number there (`https://tatoeba.org/sentences/show/<number>`) and `by` is its author. We changed
 nothing in them. The ones that start with `o` are ours, Apache 2.0 like the rest.
+
+**Where the small voice starts:** from [rdh](https://huggingface.co/datasets/rhasspy/piper-checkpoints/tree/main/nl/nl_BE/rdh/medium), a Flemish voice
+trained from scratch on CC0 recordings. Many other Piper voices descend from recordings that forbid commercial use.
 
 ## What we learned
 
