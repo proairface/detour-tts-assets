@@ -34,7 +34,7 @@ jobs = [subprocess.Popen([PY, CODE + "/speak.py", str(i), str(parts), OUT], stdo
 while any(j.poll() is None for j in jobs):
     time.sleep(30)
     print(sum(open(l).read().count("KLAAR") for l in logs), "van de", total, "opnames klaar", flush=True)
-shutil.make_archive(WORK + "/detour-stemproef-3", "zip", OUT)
+shutil.make_archive(WORK + "/detour-stemproef-4", "zip", OUT)
 if all(j.returncode == 0 for j in jobs):
     print("Alles gelukt")
 else:
@@ -46,7 +46,7 @@ def cell(kind, text):
     return dict(c, execution_count=None, outputs=[]) if kind == "code" else c
 for code in (setup, run):
     compile(code, "cell", "exec")
-notebook = {"cells": [cell("markdown", "# Detour-TTS: stemproef 3\\nKies **Save Version**, dan **Save & Run All**, en download daarna `detour-stemproef-3.zip` bij **Output**.".replace("\\n", "\n")), cell("code", setup), cell("code", run)],
+notebook = {"cells": [cell("markdown", "# Detour-TTS: stemproef 4\\nKies **Save Version**, dan **Save & Run All**, en download daarna `detour-stemproef-4.zip` bij **Output**.".replace("\\n", "\n")), cell("code", setup), cell("code", run)],
             "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python"},
                          "kaggle": {"accelerator": "nvidiaTeslaT4", "isGpuEnabled": True, "isInternetEnabled": True}},
             "nbformat": 4, "nbformat_minor": 4}
