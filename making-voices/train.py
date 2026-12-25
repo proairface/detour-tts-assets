@@ -48,6 +48,33 @@ class Data(VitsDataModule):
             self.prepare_data()
         super().setup(stage)
 
+    def train_dataloader(self):
+        t = self.trainer
+        batches = Batches(self.train_dataset, self.batch_size, t.global_rank, t.world_size, lambda: t.current_epoch)
+        return self._make_dataloader(self.train_dataset, batch_sampler=batches)
+
+
+class Batches(torch.utils.data.Sampler):
+    """Sentences of about the same length together, new groups every epoch, and each GPU its own share. In a mixed batch the
+    short ones are filled up with silence: 1.78 times the work here, against 1.01 like this. (Piper has such a sampler, but not
+    for more than one GPU.)"""
+
+    def __init__(self, lessons, size, rank, world, epoch):
+        self.size, self.rank, self.world, self.epoch = size, rank, world, epoch
+        self.lengths = np.array([os.path.getsize(lessons.dataset.utts[i].audio_norm_path) for i in lessons.indices])
+
+    def __len__(self):
+        return len(self.lengths) // (self.size * self.world)
+
+    def __iter__(self):
+        dice = np.random.default_rng([1, self.epoch()])
+        order = dice.permutation(len(self.lengths))[:len(self) * self.world * self.size]
+        # Lengths differ a little by chance each time, so the same sentences don't always meet.
+        order = order[np.argsort(self.lengths[order] * dice.uniform(.9, 1.1, len(order)), kind="stable")]
+        groups = order.reshape(-1, self.world, self.size)
+        for g in dice.permutation(len(groups)):
+            yield groups[g][self.rank].tolist()
+
 
 class Keeper(Checkpoint):
     """Saves and lets the voice speak every [every] epochs, and stops when the time is up."""
@@ -60,6 +87,10 @@ class Keeper(Checkpoint):
 
     def on_train_epoch_end(self, trainer, model):
         epoch = trainer.current_epoch + 1
+        broken = not all(torch.isfinite(p).all() for p in model.model_g.parameters())
+        if trainer.strategy.reduce_boolean_decision(broken, all=False):
+            # What was saved before is still good, so leave it alone.
+            raise SystemExit(f"STUK in ronde {epoch}: de stem bevat onmogelijke getallen")
         late = trainer.strategy.reduce_boolean_decision(time.time() > self.end, all=False)
         if trainer.is_global_zero:
             v = {k: float(x) for k, x in trainer.callback_metrics.items()}
@@ -103,13 +134,16 @@ def main():
     last = last if os.path.exists(last) else None
     # The cache is outside the output, so it isn't saved with it. The sentences are sounds already: phoneme_type "text".
     data = Data(csv_path=table, audio_dir=lessons, cache_dir=os.environ.get("LESSON_CACHE", "/tmp/lesson-cache"), espeak_voice=language, config_path=out + "/config.json",
-                voice_name=language, batch_size=batch, validation_split=.03, num_test_examples=3, phoneme_type="text", num_workers=int(os.environ.get("LESSON_WORKERS", 2)), length_bucketing=False)
+                voice_name=language, batch_size=batch, validation_split=.03, num_test_examples=3, phoneme_type="text", num_workers=int(os.environ.get("LESSON_WORKERS", 2)))
     # The starting voice (rdh) had the second judge (mrd) too, so all of its knowledge is used.
     model = VitsModel(batch_size=batch, use_mrd=True, warmstart_ckpt=None if last else start, mos_metric=None)
     gpus = torch.cuda.device_count()
     many = gpus > 1 or int(os.environ.get("TRAIN_PROCESSES", 1)) > 1
     trainer = L.Trainer(max_epochs=epochs, accelerator="gpu" if gpus else "cpu", devices=gpus or int(os.environ.get("TRAIN_PROCESSES", 1)),
-                        strategy="ddp_find_unused_parameters_true" if many else "auto", callbacks=[Keeper(out, every, hours, json.load(open(f"{HERE}/training/{language}-test.json", encoding="utf-8")))],
+                        strategy="ddp_find_unused_parameters_true" if many else "auto", use_distributed_sampler=False,
+                        # Half precision: much faster on the free GPUs (T4). Without a GPU there is nothing to gain.
+                        precision=os.environ.get("TRAIN_PRECISION", "16-mixed") if gpus else "32-true",
+                        callbacks=[Keeper(out, every, hours, json.load(open(f"{HERE}/training/{language}-test.json", encoding="utf-8")))],
                         logger=CSVLogger(out, name="log"), enable_progress_bar=False, num_sanity_val_steps=0, log_every_n_steps=10)
     allow_checkpoint_paths()
     trainer.fit(model, data, ckpt_path=last)

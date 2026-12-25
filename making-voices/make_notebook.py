@@ -84,7 +84,7 @@ print("Startmodel ophalen...", flush=True)
 subprocess.run([PY, "-c", "from huggingface_hub import hf_hub_download as d; import shutil; shutil.copy(d('rhasspy/piper-checkpoints', 'nl/nl_BE/rdh/medium/epoch=2999-step=690000.ckpt', repo_type='dataset'), '/tmp/start.ckpt')"], check=True)
 print("Stap 1 is klaar", flush=True)'''
 training = '''# Stap 2: de lessen zoeken, en trainen tot het klaar is of de tijd om is
-import glob, shutil, zipfile
+import glob, shutil, time, zipfile
 WORK, LANGUAGE, NAME, EPOCHS, HOURS = "/kaggle/working", "fi", "fi_FI-detour-man", 1000, 10.5
 LESSONS = "/tmp/lessen"
 os.makedirs(LESSONS, exist_ok=True)
@@ -116,13 +116,20 @@ if earlier:
         shutil.copytree(old + "/proef", OUT + "/proef", dirs_exist_ok=True)
     print("Ik ga verder met de vorige training", flush=True)
 log = open(OUT + "/training.txt", "a")
-job = subprocess.Popen([PY, CODE + "/train.py", LESSONS, LANGUAGE, OUT, "/tmp/start.ckpt", str(EPOCHS), str(HOURS)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-for line in job.stdout:
-    log.write(line)
-    log.flush()
-    if line.startswith(("RONDE", "KLAAR", "TIJD")) or "lessen" in line[:20]:
-        print(line, end="", flush=True)
-ok = job.wait() == 0
+begin, ok = time.time(), False
+for precision in ("16-mixed", "32-true"):
+    left = HOURS - (time.time() - begin) / 3600
+    job = subprocess.Popen([PY, CODE + "/train.py", LESSONS, LANGUAGE, OUT, "/tmp/start.ckpt", str(EPOCHS), str(left)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                           env=dict(os.environ, TRAIN_PRECISION=precision))
+    for line in job.stdout:
+        log.write(line)
+        log.flush()
+        if line.startswith(("RONDE", "KLAAR", "TIJD", "STUK")) or "lessen" in line[:20]:
+            print(line, end="", flush=True)
+    ok = job.wait() == 0
+    if ok:
+        break
+    print("Met", precision, "ging het mis", flush=True)
 log.close()
 if ok:
     ok = subprocess.run([PY, CODE + "/export.py", OUT, LANGUAGE, NAME]).returncode == 0

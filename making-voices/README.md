@@ -40,3 +40,5 @@ trained from scratch on CC0 recordings. Many other Piper voices descend from rec
 - **A voice can drift**: the same example gave a calm speaker one time and a breathy one the next. So every take is compared
   with the example, on the speaker and on the pitch.
 - **Large numbers fool the check**: a transcriber writes "1910" where the sentence has words. Our own sentences carry both.
+- **Training speed on a free GPU (two T4s)**: 162 s per round at full precision with mixed lengths. `train.py` now puts sentences of
+  the same length together and uses half precision; the losses differ by less than 0.1%.
