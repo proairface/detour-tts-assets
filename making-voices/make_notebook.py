@@ -88,17 +88,24 @@ import glob, shutil, zipfile
 WORK, LANGUAGE, NAME, EPOCHS, HOURS = "/kaggle/working", "fi", "fi_FI-detour-man", 1000, 10.5
 LESSONS = "/tmp/lessen"
 os.makedirs(LESSONS, exist_ok=True)
-for z in glob.glob("/kaggle/input/**/detour-lessen-*.zip", recursive=True):
-    if "controle" not in z:
-        with zipfile.ZipFile(z) as f:
-            for n in f.namelist():
+seen = []
+for folder, _, files in os.walk("/kaggle/input", followlinks=True):
+    seen += [folder + "/" + n for n in files]
+for f in seen:
+    if f.endswith(".flac") and "/proef/" not in f:
+        shutil.copy(f, LESSONS)
+    elif f.endswith(".zip") and "controle" not in f and "proef" not in f:
+        with zipfile.ZipFile(f) as z:
+            for n in z.namelist():
                 if n.endswith(".flac"):
-                    open(LESSONS + "/" + os.path.basename(n), "wb").write(f.read(n))
-for f in glob.glob("/kaggle/input/**/wav/*.flac", recursive=True):
-    shutil.copy(f, LESSONS)
+                    open(LESSONS + "/" + os.path.basename(n), "wb").write(z.read(n))
 found = len(os.listdir(LESSONS))
 print(found, "lessen gevonden")
-assert found > 1000, "De lessen ontbreken: kies Add Input, dan Notebook, en voeg het notebook met de Finse lessen toe."
+if found < 1000:
+    print("Dit is er toegevoegd bij Input (%d bestanden):" % len(seen))
+    for folder, folders, files in os.walk("/kaggle/input", followlinks=True):
+        print("  ", folder, "mappen:", folders[:8], "bestanden:", files[:8])
+assert found > 1000, "De lessen ontbreken: kies Add Input en voeg het notebook met de Finse lessen toe. Stuur anders deze tekst op."
 OUT = WORK + "/training"
 os.makedirs(OUT, exist_ok=True)
 earlier = sorted(glob.glob("/kaggle/input/**/training/last.ckpt", recursive=True), key=os.path.getmtime)
