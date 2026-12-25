@@ -7,6 +7,20 @@ unauthenticated download URL 404s on a private repo, which breaks both a Gradle 
 and, more importantly, an end user's phone downloading a voice at runtime. This repo is public
 specifically so those URLs work for both.
 
+## Licences
+
+Everything here is free of charge. There is no single licence, because most voices are other people's work:
+
+| What | Licence |
+|---|---|
+| Our own files: `.github/`, `web-test/`, `supertonic/pack.py`, `voice-catalog.json` and this README | [Apache License 2.0](LICENSE) |
+| Each voice in the release, and its clip in `previews/` | The licence of that voice, listed under "What's here" |
+| Supertonic 3, also in our smaller version | BigScience Open RAIL-M ([`supertonic/LICENSE.txt`](supertonic/LICENSE.txt)), with rules that bind everyone who uses or shares it |
+
+The Apache licence never replaces a voice's own licence. Before you reuse a voice, read its entry below: some
+ask for a credit (CC BY), some also ask you to share changes under the same licence (CC BY-SA). **Ryan
+(`en_US-ryan-high`) may not be used commercially** (CC BY-NC-SA 4.0); it only stays for older Detour builds.
+
 ## `voice-catalog.json` — the modular-TTS manifest
 
 A plain, directly-committed (not release-published) JSON file listing every voice Detour's
