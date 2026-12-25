@@ -13,7 +13,7 @@ Everything here is free of charge. There is no single licence, because most voic
 
 | What | Licence |
 |---|---|
-| Our own files: `.github/`, `web-test/`, `supertonic/pack.py`, `voice-catalog.json` and this README | [Apache License 2.0](LICENSE) |
+| Our own files: `.github/`, `making-voices/`, `web-test/`, `supertonic/pack.py`, `voice-catalog.json` and this README | [Apache License 2.0](LICENSE) |
 | Each voice in the release, and its clip in `previews/` | The licence of that voice, listed under "What's here" |
 | Supertonic 3, also in our smaller version | BigScience Open RAIL-M ([`supertonic/LICENSE.txt`](supertonic/LICENSE.txt)), with rules that bind everyone who uses or shares it |
 
