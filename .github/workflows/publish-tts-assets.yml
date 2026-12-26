@@ -143,6 +143,9 @@ env:
   UKRAINIAN_VOICE_JSON_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx.json
   UKRAINIAN_VOICE_JSON_SHA256: 4e96e72917ca9b94edc77d6ccfee03a73f450ba2fc1ca93c2e562bc014e5aa55
 
+  # Finnish, our own voice (making-voices/), uploaded to the release by hand after training: too big to keep in git.
+  FI_MAN_ONNX_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/fi_FI-detour-man.onnx
+  FI_MAN_ONNX_SHA256: 0000000000000000000000000000000000000000000000000000000000000000
   # Polish, picked by the owner by ear (23 December 2026). Both CC0 per their MODEL_CARD; Gosia is
   # finetuned from hifi_tts_92 (CC BY 4.0), Darkman from rdh (CC0).
   GOSIA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx
@@ -289,6 +292,7 @@ jobs:
           fetch "$PAOLA_VOICE_JSON_URL" "it_IT-paola-medium.onnx.json" "$PAOLA_VOICE_JSON_SHA256"
           fetch "$UKRAINIAN_VOICE_ONNX_URL" "uk_UA-ukrainian_tts-medium.onnx" "$UKRAINIAN_VOICE_ONNX_SHA256"
           fetch "$UKRAINIAN_VOICE_JSON_URL" "uk_UA-ukrainian_tts-medium.onnx.json" "$UKRAINIAN_VOICE_JSON_SHA256"
+          fetch "$FI_MAN_ONNX_URL" "fi_FI-detour-man.onnx" "$FI_MAN_ONNX_SHA256"
           fetch "$GOSIA_VOICE_ONNX_URL" "pl_PL-gosia-medium.onnx" "$GOSIA_VOICE_ONNX_SHA256"
           fetch "$GOSIA_VOICE_JSON_URL" "pl_PL-gosia-medium.onnx.json" "$GOSIA_VOICE_JSON_SHA256"
           fetch "$DARKMAN_VOICE_ONNX_URL" "pl_PL-darkman-medium.onnx" "$DARKMAN_VOICE_ONNX_SHA256"
@@ -345,6 +349,8 @@ jobs:
           cp previews/it_IT-paola-medium-preview.wav dist/
           cp previews/uk_UA-ukrainian_tts-medium-mykyta-preview.wav dist/
           cp previews/uk_UA-ukrainian_tts-medium-tetiana-preview.wav dist/
+          cp own-voices/fi_FI-detour-man.onnx.json dist/
+          cp previews/fi_FI-detour-man-preview.wav dist/
           cp previews/pl_PL-gosia-medium-preview.wav dist/
           cp previews/pl_PL-darkman-medium-preview.wav dist/
           cp previews/hu_HU-berta-medium-preview.wav dist/
@@ -414,6 +420,7 @@ jobs:
             - `es_ES-sharvard-medium` (a man and a woman), `it_IT-paola-medium` and
               `uk_UA-ukrainian_tts-medium` (speakers mykyta and tetiana), with a preview clip per
               voice. See README.md for the licences and credits.
+            - `fi_FI-detour-man` (a man), our own voice, Apache 2.0, with a preview clip. See `making-voices/`.
             - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
             - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
             - `pt_BR-cadu-medium` and `cs_CZ-jirka-medium` (both men), each with a preview clip.
@@ -489,6 +496,9 @@ jobs:
             dist/it_IT-paola-medium-preview.wav
             dist/uk_UA-ukrainian_tts-medium-mykyta-preview.wav
             dist/uk_UA-ukrainian_tts-medium-tetiana-preview.wav
+            dist/fi_FI-detour-man.onnx
+            dist/fi_FI-detour-man.onnx.json
+            dist/fi_FI-detour-man-preview.wav
             dist/pl_PL-gosia-medium.onnx
             dist/pl_PL-gosia-medium.onnx.json
             dist/pl_PL-gosia-medium-preview.wav

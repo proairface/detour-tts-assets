@@ -13,7 +13,7 @@ Everything here is free of charge. There is no single licence, because most voic
 
 | What | Licence |
 |---|---|
-| Our own files: `.github/`, `making-voices/`, `web-test/`, `supertonic/pack.py`, `voice-catalog.json` and this README | [Apache License 2.0](LICENSE) |
+| Our own files: `.github/`, `making-voices/`, `own-voices/`, `web-test/`, `supertonic/pack.py`, `voice-catalog.json` and this README | [Apache License 2.0](LICENSE) |
 | Each voice in the release, and its clip in `previews/` | The licence of that voice, listed under "What's here" |
 | Supertonic 3, also in our smaller version | BigScience Open RAIL-M ([`supertonic/LICENSE.txt`](supertonic/LICENSE.txt)), with rules that bind everyone who uses or shares it |
 
@@ -117,6 +117,11 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
     trained from scratch.
 
   Not in `voice-catalog.json`: older Detour builds have no reader for these languages.
+- **`fi_FI-detour-man`** (Onni, a Finnish man): the first voice we made ourselves, **Apache 2.0**, free for anyone to use,
+  also commercially. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (OpenBMB, Apache 2.0) spoke the practice sentences, partly from
+  [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), names per sentence in
+  `making-voices/training/fi.json`); the small voice started from `rdh` (CC0). It expects KotlinG2P's Finnish. The speech
+  is made by a computer. How it was made, and how to make another: [`making-voices/`](making-voices/README.md).
 - Polish voices, medium quality (Piper 1.5), picked by the owner by ear on 23 December 2026:
   `pl_PL-gosia-medium` (a woman; dataset CC0, base `hifi_tts_92`, CC BY 4.0) and
   `pl_PL-darkman-medium` (a man; dataset CC0, base `rdh`, CC0). Also not in `voice-catalog.json`.
