@@ -19,7 +19,7 @@ learn from it. Finnish goes first.
 | `phonemes.mjs` | Turns the sentences into sounds with [KotlinG2P](https://github.com/proairface/KotlinG2P), the reader the app uses. Run it after `pick_sentences.py` |
 | `train.py` | Teaches a small Piper voice those lessons, on every GPU there is, in parts when it takes long |
 | `export.py` | Turns the result into the file an app reads, and lets that file speak |
-| `make_notebook.py`, `listening-test.ipynb`, `lessons-fi.ipynb`, `training-fi.ipynb` | The same as notebooks for a free GPU |
+| `make_notebook.py`, `listening-test.ipynb`, `lessons-*.ipynb`, `training-*.ipynb` | The same as notebooks for a free GPU |
 
 **Licence of the sentences:** the ones with an id that starts with `t` come from Tatoeba, [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
 The number is the sentence's number there (`https://tatoeba.org/sentences/show/<number>`) and `by` is its author. We changed
@@ -42,3 +42,4 @@ trained from scratch on CC0 recordings. Many other Piper voices descend from rec
 - **Large numbers fool the check**: a transcriber writes "1910" where the sentence has words. Our own sentences carry both.
 - **Training speed on a free GPU (two T4s)**: 162 s per round at full precision with mixed lengths. `train.py` now puts sentences of
   the same length together and uses half precision; the losses differ by less than 0.1%.
+- **How long is enough**: the first voice, Onni, was approved after 233 rounds. The measurements barely changed after round 100.
