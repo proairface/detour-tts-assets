@@ -145,7 +145,7 @@ env:
 
   # Finnish, our own voice (making-voices/), uploaded to the release by hand after training: too big to keep in git.
   FI_MAN_ONNX_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/fi_FI-detour-man.onnx
-  FI_MAN_ONNX_SHA256: 0000000000000000000000000000000000000000000000000000000000000000
+  FI_MAN_ONNX_SHA256: 3eef0135a2c6334db1563dcda3e25560fb932d20e447f17dcbed6da6ebce6d78
   # Polish, picked by the owner by ear (23 December 2026). Both CC0 per their MODEL_CARD; Gosia is
   # finetuned from hifi_tts_92 (CC BY 4.0), Darkman from rdh (CC0).
   GOSIA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx
