@@ -1,4 +1,4 @@
-"""make_notebook.py <commit>: writes listening-test.ipynb, lessons-fi.ipynb and training-fi.ipynb, which fetch these scripts at exactly that commit."""
+"""make_notebook.py <commit>: writes listening-test.ipynb and, per voice, lessons-*.ipynb and training-*.ipynb, which fetch these scripts at exactly that commit."""
 import json, os, sys
 commit = sys.argv[1]
 assert len(commit) == 40
@@ -43,11 +43,11 @@ else:
     print("Er ging iets mis: stuur een schermafbeelding van deze tekst")'''
 lessons = '''# Stap 2: de lessen inspreken en keuren, op elke GPU een deel. Dit duurt uren; het stopt vanzelf
 import collections, json, random, shutil, time
-WORK, VOICE, HOURS = "/kaggle/working", "fi-man-1", 9.5
+WORK, VOICE, HOURS = "/kaggle/working", "@VOICE@", 9.5
 OUT = WORK + "/lessen-" + VOICE
 os.makedirs(OUT, exist_ok=True)
 parts = max(1, gpus.count("GPU "))
-total = len(json.load(open(CODE + "/training/" + VOICE[:2] + ".json")))
+total = sum("ipa" in o for o in json.load(open(CODE + "/training/" + VOICE[:2] + ".json")))
 logs = ["%s/log-%d.txt" % (OUT, i) for i in range(parts)]
 jobs = [subprocess.Popen([PY, CODE + "/teach.py", str(i), str(parts), OUT, VOICE, "4", str(HOURS)], stdout=open(logs[i], "w"), stderr=subprocess.STDOUT,
                          env=dict(os.environ, CUDA_VISIBLE_DEVICES=str(i))) for i in range(parts)]
@@ -85,13 +85,15 @@ subprocess.run([PY, "-c", "from huggingface_hub import hf_hub_download as d; imp
 print("Stap 1 is klaar", flush=True)'''
 training = '''# Stap 2: de lessen zoeken, en trainen tot het klaar is of de tijd om is
 import glob, shutil, time, zipfile
-WORK, LANGUAGE, NAME, EPOCHS, HOURS = "/kaggle/working", "fi", "fi_FI-detour-man", 1000, 10.5
+WORK, VOICE, LANGUAGE, NAME, EPOCHS, HOURS = "/kaggle/working", "@VOICE@", "@VOICE@"[:2], "@NAME@", @EPOCHS@, 10.5
 LESSONS = "/tmp/lessen"
 os.makedirs(LESSONS, exist_ok=True)
 seen = []
 for folder, _, files in os.walk("/kaggle/input", followlinks=True):
     seen += [folder + "/" + n for n in files]
 for f in seen:
+    if "detour-lessen-" in f and VOICE not in f:
+        continue  # The lessons of another voice.
     if f.endswith(".flac") and "/proef/" not in f:
         shutil.copy(f, LESSONS)
     elif f.endswith(".zip") and "controle" not in f and "proef" not in f:
@@ -141,7 +143,7 @@ for f in ("training.txt", "config.json"):
 for d in ("proef", "log"):
     if os.path.isdir(OUT + "/" + d):
         shutil.copytree(OUT + "/" + d, PROOF + "/" + d, dirs_exist_ok=True)
-shutil.make_archive(WORK + "/detour-fins-proef", "zip", PROOF)
+shutil.make_archive(WORK + "/detour-training-" + VOICE + "-proef", "zip", PROOF)
 if ok:
     print("Alles gelukt")
 else:
@@ -154,7 +156,7 @@ lesson_setup = setup.replace('"voxcpm==2.0.3", *keep]', '"voxcpm==2.0.3", "libro
 lesson_setup = lesson_setup.replace('print("Model ophalen...", flush=True)', 'subprocess.run([sys.executable, "-m", "pip", "--python", PY, "install", "-q", "--no-deps", "resemblyzer==0.1.4"], check=True)\nprint("Modellen ophalen...", flush=True)')
 lesson_setup = lesson_setup.replace("d('openbmb/VoxCPM2')", "d('openbmb/VoxCPM2'); d('openai/whisper-large-v3-turbo', allow_patterns=['*.json', '*.txt', 'model.safetensors'])").replace("ongeveer 5 GB", "ongeveer 7 GB")
 assert "resemblyzer" in lesson_setup and "whisper" in lesson_setup and "librosa" in lesson_setup
-for code in (setup, run, lesson_setup, lessons, train_setup, training):
+for code in (setup, run, lesson_setup, lessons, train_setup, training.replace("@EPOCHS@", "1")):
     compile(code, "cell", "exec")
 def write(name, intro, *codes):
     notebook = {"cells": [cell("markdown", intro)] + [cell("code", c) for c in codes],
@@ -163,7 +165,10 @@ def write(name, intro, *codes):
                 "nbformat": 4, "nbformat_minor": 4}
     json.dump(notebook, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "w"), ensure_ascii=False, indent=1)
 write("listening-test.ipynb", "# Detour-TTS: stemproef 4\nKies **Save Version**, dan **Save & Run All**, en download daarna `detour-stemproef-4.zip` bij **Output**.", setup, run)
-write("lessons-fi.ipynb", "# Detour-TTS: Finse lessen\nHet grote model spreekt de zinnen in waar onze eigen Finse stem van leert. Kies **Save Version**, dan **Save & Run All**. "
-      "Download daarna `detour-lessen-fi-man-1-controle.zip` bij **Output** (het kleine bestand). Gooi dit notebook niet weg: de training gebruikt de rest.", lesson_setup, lessons)
-write("training-fi.ipynb", "# Detour-TTS: de Finse stem trainen\nVoeg eerst het notebook met de Finse lessen toe: **Add Input**, dan **Notebook**. Kies daarna **Save Version**, dan **Save & Run All**. "
-      "Download daarna `detour-fins-proef.zip` bij **Output**. Om verder te trainen voeg je ook de uitkomst van dit notebook zelf toe als input, en draai je het nog een keer.", train_setup, training)
+# Which voice of references/, its file name in the app, what to call it, and how many rounds. The first voice was good after 233.
+for voice, name, words, rounds in (("fi-man-1", "fi_FI-detour-man", "de Finse man", 1000), ("fi-vrouw-1", "fi_FI-detour-vrouw", "de Finse vrouw", 300)):
+    fill = lambda code: code.replace("@VOICE@", voice).replace("@NAME@", name).replace("@EPOCHS@", str(rounds))
+    write(f"lessons-{voice}.ipynb", f"# Detour-TTS: lessen voor {words}\nHet grote model spreekt de zinnen in waar onze eigen stem van leert. Kies **Save Version**, dan **Save & Run All**. "
+          f"Download daarna `detour-lessen-{voice}-controle.zip` bij **Output** (het kleine bestand). Gooi dit notebook niet weg: de training gebruikt de rest.", lesson_setup, fill(lessons))
+    write(f"training-{voice}.ipynb", f"# Detour-TTS: {words} trainen\nVoeg eerst het notebook met de lessen van {words} toe: **Add Input**, dan **Your Work**. Kies daarna **Save Version**, dan **Save & Run All**. "
+          f"Download daarna `detour-training-{voice}-proef.zip` bij **Output**. Om verder te trainen voeg je ook de uitkomst van dit notebook zelf toe als input, en draai je het nog een keer.", train_setup, fill(training))

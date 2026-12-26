@@ -19,6 +19,8 @@ tries = int(sys.argv[5]) if len(sys.argv) > 5 else 4
 hours = float(sys.argv[6]) if len(sys.argv) > 6 else 9
 language, RATE = voice[:2], 22050
 lessons = json.load(open(f"{HERE}/training/{language}.json", encoding="utf-8"))
+if any("ipa" in o for o in lessons):  # Without sounds (foreign names) the small voice can't use it, so don't say it.
+    lessons = [o for o in lessons if "ipa" in o]
 if len(sys.argv) > 7:
     lessons = lessons[:int(sys.argv[7])]
 os.makedirs(out + "/wav", exist_ok=True)
