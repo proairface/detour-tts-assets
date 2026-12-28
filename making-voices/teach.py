@@ -93,7 +93,9 @@ def speaker(x):
 
 
 reference = librosa.load(f"{HERE}/references/{voice}.flac", sr=16000)[0]
-who, tone = speaker(reference), pitch(reference)
+# The example of the Greek man is livelier (158 Hz) than he speaks: this is the middle of 34 trial takes.
+TONE = {"el-man-2": 135}
+who, tone = speaker(reference), TONE.get(voice) or pitch(reference)
 print(f"Voorbeeld: toon {tone:.0f} Hz", flush=True)
 done = total = 0
 for lesson in lessons[part::parts]:
