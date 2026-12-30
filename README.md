@@ -117,10 +117,10 @@ exception is the two `previews/*.wav` clips, which are generated locally and com
     trained from scratch.
 
   Not in `voice-catalog.json`: older Detour builds have no reader for these languages.
-- **`fi_FI-detour-man`** (Onni, a Finnish man) and **`fi_FI-detour-vrouw`** (Aino, a Finnish woman): the first voices we made ourselves, **Apache 2.0**, free for anyone to use,
+- **`fi_FI-detour-man`** (Onni, a Finnish man) **`fi_FI-detour-vrouw`** (Aino, a Finnish woman) and **`el_GR-detour-vrouw`** (Eleni, a Greek woman): the voices we made ourselves, **Apache 2.0**, free for anyone to use,
   also commercially. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (OpenBMB, Apache 2.0) spoke the practice sentences, partly from
   [Tatoeba](https://tatoeba.org) ([CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), names per sentence in
-  `making-voices/training/fi.json`); the small voices started from `rdh` (CC0). They expect KotlinG2P's Finnish. The speech
+  `making-voices/training/fi.json` and `el.json`); the small voices started from `rdh` (CC0). They expect KotlinG2P's Finnish and Greek. The speech
   is made by a computer. How it was made, and how to make another: [`making-voices/`](making-voices/README.md).
 - Polish voices, medium quality (Piper 1.5), picked by the owner by ear on 23 December 2026:
   `pl_PL-gosia-medium` (a woman; dataset CC0, base `hifi_tts_92`, CC BY 4.0) and

@@ -107,7 +107,7 @@ if found < 1000:
     print("Dit is er toegevoegd bij Input (%d bestanden):" % len(seen))
     for folder, folders, files in os.walk("/kaggle/input", followlinks=True):
         print("  ", folder, "mappen:", folders[:8], "bestanden:", files[:8])
-assert found > 1000, "De lessen ontbreken: kies Add Input en voeg het notebook met de Finse lessen toe. Stuur anders deze tekst op."
+assert found > 1000, "De lessen ontbreken: kies Add Input en voeg het notebook met de lessen van deze stem toe. Stuur anders deze tekst op."
 OUT = WORK + "/training"
 os.makedirs(OUT, exist_ok=True)
 earlier = sorted(glob.glob("/kaggle/input/**/training/last.ckpt", recursive=True), key=os.path.getmtime)
@@ -166,7 +166,8 @@ def write(name, intro, *codes):
     json.dump(notebook, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "w"), ensure_ascii=False, indent=1)
 write("listening-test.ipynb", "# Detour-TTS: stemproef 4\nKies **Save Version**, dan **Save & Run All**, en download daarna `detour-stemproef-4.zip` bij **Output**.", setup, run)
 # Which voice of references/, its file name in the app, what to call it, and how many rounds. The first voice was good after 233.
-for voice, name, words, rounds in (("fi-man-1", "fi_FI-detour-man", "de Finse man", 1000), ("fi-vrouw-1", "fi_FI-detour-vrouw", "de Finse vrouw", 300)):
+for voice, name, words, rounds in (("fi-man-1", "fi_FI-detour-man", "de Finse man", 1000), ("fi-vrouw-1", "fi_FI-detour-vrouw", "de Finse vrouw", 300),
+                                  ("el-man-2", "el_GR-detour-man", "de Griekse man", 300), ("el-vrouw-2", "el_GR-detour-vrouw", "de Griekse vrouw", 300)):
     fill = lambda code: code.replace("@VOICE@", voice).replace("@NAME@", name).replace("@EPOCHS@", str(rounds))
     write(f"lessons-{voice}.ipynb", f"# Detour-TTS: lessen voor {words}\nHet grote model spreekt de zinnen in waar onze eigen stem van leert. Kies **Save Version**, dan **Save & Run All**. "
           f"Download daarna `detour-lessen-{voice}-controle.zip` bij **Output** (het kleine bestand). Gooi dit notebook niet weg: de training gebruikt de rest.", lesson_setup, fill(lessons))
