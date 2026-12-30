@@ -3,7 +3,7 @@
 For ten languages there is no small voice that sounds good and has a free licence: Finnish, Norwegian, Danish, Greek,
 Turkish, Indonesian, Vietnamese, Hindi, Japanese and Arabic. So we make them: a large model,
 [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0), speaks the sentences, and a small Piper voice will
-learn from it. Finnish is done, Greek is next.
+learn from it. Finnish is done, Greek is on its way.
 
 **Every voice here is made by a computer.** The voices in `references/` were invented by VoxCPM2 from a description
 ("a calm, friendly woman"), not copied from a person.
@@ -45,4 +45,4 @@ trained from scratch on CC0 recordings. Many other Piper voices descend from rec
 - **A breath must be in the text too**: where our reader adds a comma, the lesson has one, or the voice learns that a comma is silent.
 - **Training speed on a free GPU (two T4s)**: 162 s per round at full precision with mixed lengths, 72 s now: `train.py` puts sentences of
   the same length together and uses half precision; the losses differ by less than 0.1%.
-- **How long is enough**: the first voice, Onni, was approved after 233 rounds. The measurements barely changed after round 100. The Finnish woman, Aino, took 300 rounds, 6 hours.
+- **How long is enough**: the first voice, Onni, was approved after 233 rounds. The measurements barely changed after round 100. The Finnish woman, Aino, took 300 rounds, 6 hours, and so did the Greek woman, Eleni.
