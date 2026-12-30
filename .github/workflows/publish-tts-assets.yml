@@ -148,6 +148,8 @@ env:
   FI_MAN_ONNX_SHA256: 3eef0135a2c6334db1563dcda3e25560fb932d20e447f17dcbed6da6ebce6d78
   FI_WOMAN_ONNX_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/fi_FI-detour-vrouw.onnx
   FI_WOMAN_ONNX_SHA256: cbad9fa41d73464c2545d477700b806fe3d8bef570ac68dad4356cc1a7ca0805
+  EL_WOMAN_ONNX_URL: https://github.com/proairface/detour-tts-assets/releases/download/tts-assets-v1/el_GR-detour-vrouw.onnx
+  EL_WOMAN_ONNX_SHA256: f50ee7ef943b47d63dc6ed24693074bbdf5d6a998ff8e1547f63ed17f9bd087d
   # Polish, picked by the owner by ear (23 December 2026). Both CC0 per their MODEL_CARD; Gosia is
   # finetuned from hifi_tts_92 (CC BY 4.0), Darkman from rdh (CC0).
   GOSIA_VOICE_ONNX_URL: https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/gosia/medium/pl_PL-gosia-medium.onnx
@@ -296,6 +298,7 @@ jobs:
           fetch "$UKRAINIAN_VOICE_JSON_URL" "uk_UA-ukrainian_tts-medium.onnx.json" "$UKRAINIAN_VOICE_JSON_SHA256"
           fetch "$FI_MAN_ONNX_URL" "fi_FI-detour-man.onnx" "$FI_MAN_ONNX_SHA256"
           fetch "$FI_WOMAN_ONNX_URL" "fi_FI-detour-vrouw.onnx" "$FI_WOMAN_ONNX_SHA256"
+          fetch "$EL_WOMAN_ONNX_URL" "el_GR-detour-vrouw.onnx" "$EL_WOMAN_ONNX_SHA256"
           fetch "$GOSIA_VOICE_ONNX_URL" "pl_PL-gosia-medium.onnx" "$GOSIA_VOICE_ONNX_SHA256"
           fetch "$GOSIA_VOICE_JSON_URL" "pl_PL-gosia-medium.onnx.json" "$GOSIA_VOICE_JSON_SHA256"
           fetch "$DARKMAN_VOICE_ONNX_URL" "pl_PL-darkman-medium.onnx" "$DARKMAN_VOICE_ONNX_SHA256"
@@ -356,6 +359,8 @@ jobs:
           cp previews/fi_FI-detour-man-preview.wav dist/
           cp own-voices/fi_FI-detour-vrouw.onnx.json dist/
           cp previews/fi_FI-detour-vrouw-preview.wav dist/
+          cp own-voices/el_GR-detour-vrouw.onnx.json dist/
+          cp previews/el_GR-detour-vrouw-preview.wav dist/
           cp previews/pl_PL-gosia-medium-preview.wav dist/
           cp previews/pl_PL-darkman-medium-preview.wav dist/
           cp previews/hu_HU-berta-medium-preview.wav dist/
@@ -425,7 +430,7 @@ jobs:
             - `es_ES-sharvard-medium` (a man and a woman), `it_IT-paola-medium` and
               `uk_UA-ukrainian_tts-medium` (speakers mykyta and tetiana), with a preview clip per
               voice. See README.md for the licences and credits.
-            - `fi_FI-detour-man` (a man) and `fi_FI-detour-vrouw` (a woman), our own voices, Apache 2.0, each with a preview clip. See `making-voices/`.
+            - `fi_FI-detour-man` (Finnish man), `fi_FI-detour-vrouw` (Finnish woman) and `el_GR-detour-vrouw` (Greek woman), our own voices, Apache 2.0, each with a preview clip. See `making-voices/`.
             - `pl_PL-gosia-medium` (a woman) and `pl_PL-darkman-medium` (a man), each with a preview clip.
             - `hu_HU-berta-medium` (a woman) and `hu_HU-imre-medium` (a man), each with a preview clip.
             - `pt_BR-cadu-medium` and `cs_CZ-jirka-medium` (both men), each with a preview clip.
@@ -507,6 +512,9 @@ jobs:
             dist/fi_FI-detour-vrouw.onnx
             dist/fi_FI-detour-vrouw.onnx.json
             dist/fi_FI-detour-vrouw-preview.wav
+            dist/el_GR-detour-vrouw.onnx
+            dist/el_GR-detour-vrouw.onnx.json
+            dist/el_GR-detour-vrouw-preview.wav
             dist/pl_PL-gosia-medium.onnx
             dist/pl_PL-gosia-medium.onnx.json
             dist/pl_PL-gosia-medium-preview.wav
